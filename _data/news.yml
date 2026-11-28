@@ -7,6 +7,17 @@
 # To add news, put a new entry at the top. Nothing else needs to change:
 # the homepage shows the 5 most recent, /news/ shows all of them.
 
+- date: 2026-09-15
+  html: >-
+    Attended <b>IROS 2026</b> in Pittsburgh, PA to present our paper
+    <a href="/research/#publications"><em>Potential Field-Based Continuous View Planning for Robotic Shape Reconstruction</em></a>
+    (with Abdulaziz Almusa and Kenji Shimada).
+
+- date: 2026-09-01
+  html: >-
+    Cleared my <b>PhD Qualifying Exams</b> in Mechanical Engineering at
+    Carnegie Mellon University.
+
 - date: 2025-09-01
   html: >-
     Started my PhD in Mechanical Engineering at the

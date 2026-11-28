@@ -20,4 +20,13 @@ redirect_from:
 {% include publications-list.html %}
 
 {% assign research = site.research | sort: "order" %}
-{% include entry-cards.html items=research %}
+{% if site.data.publications.size > 0 %}
+<section class="section" id="threads">
+  <div class="section__head">
+    <h2 class="section__title">Research Threads</h2>
+  </div>
+  {% include entry-cards.html items=research %}
+</section>
+{% else %}
+  {% include entry-cards.html items=research %}
+{% endif %}
