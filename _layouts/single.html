@@ -17,7 +17,7 @@ layout: default
 <div id="main" role="main">
   {% include sidebar.html %}
 
-  <article class="page" itemscope itemtype="http://schema.org/CreativeWork">
+  <article class="page{% if page.toc %} page--with-toc{% endif %}" itemscope itemtype="http://schema.org/CreativeWork">
     {% if page.title %}<meta itemprop="headline" content="{{ page.title | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
     {% if page.excerpt %}<meta itemprop="description" content="{{ page.excerpt | markdownify | strip_html | strip_newlines | escape_once }}">{% endif %}
     {% if page.date %}<meta itemprop="datePublished" content="{{ page.date | date: "%B %d, %Y" }}">{% endif %}
@@ -89,6 +89,14 @@ layout: default
 
       {% include post_pagination.html %}
     </div>
+
+    {% if page.toc %}
+      {% comment %} Filled from the content's h2/h3 by initToc() in kinetic.js. {% endcomment %}
+      <aside class="post-toc" id="post-toc" aria-label="On this page" hidden>
+        <p class="post-toc__title">On this page</p>
+        <nav class="post-toc__nav"></nav>
+      </aside>
+    {% endif %}
 
     {% if site.comments.provider and page.comments %}
       {% include comments.html %}

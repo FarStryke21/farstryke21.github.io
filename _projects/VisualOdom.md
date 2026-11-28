@@ -3,7 +3,7 @@ title: "Visual Odometry for Autonomous Navigation"
 collection: projects
 order: 8
 excerpt: "A head-to-head comparison of geometry-based visual odometry against an end-to-end CNN+RNN model for trajectory estimation in GPS-denied environments."
-image: /images/projects/VisualOdom/icon.png
+image: /images/projects/VisualOdom/cover.jpg
 tags:
   - Computer Vision
   - Deep Learning

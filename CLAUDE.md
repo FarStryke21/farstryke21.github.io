@@ -149,5 +149,5 @@ grep -rhoE '/(images|files)/[A-Za-z0-9_./ -]+\.(png|jpg|jpeg|JPG|gif|svg|pdf|mp4
 grep -rln "<style>" _pages _projects _research    # must return nothing
 ```
 
-Then check `/`, `/projects/`, `/research/`, a detail page, and `/resume/` at
+Then check `/`, `/projects/`, `/research/`, a detail page, and `/cv/` at
 375px and 1440px, in both light and dark mode.

@@ -2,6 +2,7 @@
   Editorial list of native blog posts (_posts/), newest first.
   Params:
     include.limit — optional, max number of posts to show
+  A post with `image:` in its front matter gets a thumbnail column.
   Renders nothing when there are no posts.
 {% endcomment %}
 
@@ -15,24 +16,29 @@
     {% for post in posts %}
       {% assign words = post.content | strip_html | number_of_words %}
       {% assign minutes = words | divided_by: site.words_per_minute | at_least: 1 %}
-      <li class="post-list__item">
+      <li class="post-list__item{% if post.image %} post-list__item--media{% endif %}" data-spotlight>
         <div class="post-list__date">
           <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %-d, %Y" }}</time>
         </div>
         <div class="post-list__body">
-          <h3 class="post-list__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+          <h3 class="post-list__title"><a href="{{ post.url | relative_url }}">{{ post.title }}<span class="card__arrow" aria-hidden="true">&rarr;</span></a></h3>
           {% if post.excerpt %}
-            <p class="post-list__excerpt">{{ post.excerpt | strip_html | strip | truncate: 200 }}</p>
+            <p class="post-list__excerpt">{{ post.excerpt | strip_html | strip | truncate: 220 }}</p>
           {% endif %}
           <div class="post-list__meta">
             <span>{{ minutes }} min read</span>
             {% if post.tags.size > 0 %}
               <ul class="tag-row">
-                {% for tag in post.tags %}<li class="tag">{{ tag }}</li>{% endfor %}
+                {% for tag in post.tags limit: 4 %}<li class="tag">{{ tag }}</li>{% endfor %}
               </ul>
             {% endif %}
           </div>
         </div>
+        {% if post.image %}
+          <div class="post-list__thumb" aria-hidden="true">
+            <img src="{{ post.image | relative_url }}" alt="" loading="lazy">
+          </div>
+        {% endif %}
       </li>
     {% endfor %}
   </ul>

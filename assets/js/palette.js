@@ -49,7 +49,7 @@
       }
     }];
     if (root.dataset.cv) {
-      items.push({ category: 'Actions', title: 'Download CV (PDF)', excerpt: 'Resume_Aman.pdf', keywords: 'resume cv pdf download', url: root.dataset.cv, download: true });
+      items.push({ category: 'Actions', title: 'Download CV (PDF)', excerpt: 'CV_Aman.pdf', keywords: 'cv resume pdf download curriculum vitae', url: root.dataset.cv, download: true });
     }
     if (root.dataset.github) {
       items.push({ category: 'Actions', title: 'GitHub', excerpt: 'Code and repositories', keywords: 'github code repos source', url: root.dataset.github, external: true });

@@ -11,6 +11,7 @@
  *      with a timed failsafe, so content is never stranded if this fails.
  *   4. Mobile drawer toggle and the top scroll-progress bar.
  *   5. Copy buttons on code blocks in posts and detail pages.
+ *   6. Sticky mini table of contents with scroll spy (toc: true).
  *
  * Loaded as an external file so the compress layout never touches it.
  */
@@ -877,8 +878,79 @@
     });
   }
 
+  /* ------------------------------------------------------------------ */
+  /* 6. Mini table of contents (posts with toc: true)                    */
+  /* ------------------------------------------------------------------ */
+
+  function slugify(text) {
+    return text.toLowerCase().trim()
+      .replace(/[\u2018\u2019'"]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'section';
+  }
+
+  function initToc() {
+    var toc = document.getElementById('post-toc');
+    var content = document.querySelector('.page__content');
+    if (!toc || !content) { return; }
+    var nav = toc.querySelector('.post-toc__nav');
+    var heads = Array.prototype.filter.call(content.querySelectorAll('h2, h3'), function (h) {
+      return h.textContent.trim().length > 0;
+    });
+    if (heads.length < 2) { toc.hidden = true; return; }
+
+    var used = {};
+    var ol = document.createElement('ol');
+    var links = [];
+    heads.forEach(function (h) {
+      if (!h.id) {
+        var base = slugify(h.textContent), id = base, n = 2;
+        while (used[id] || document.getElementById(id)) { id = base + '-' + n++; }
+        h.id = id;
+      }
+      used[h.id] = true;
+      var li = document.createElement('li');
+      li.className = 'post-toc__' + h.tagName.toLowerCase();
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent.trim();
+      li.appendChild(a);
+      ol.appendChild(li);
+      links.push(a);
+    });
+    nav.appendChild(ol);
+    toc.hidden = false;
+
+    function setActive(i) {
+      links.forEach(function (a, j) {
+        a.classList.toggle('is-active', j === i);
+        if (j === i) { a.setAttribute('aria-current', 'location'); } else { a.removeAttribute('aria-current'); }
+      });
+    }
+
+    /* Scroll spy: the active section is the last heading above a line
+       ~30% down the viewport. rAF-throttled, cheap enough for a few dozen
+       headings and correct when scrolling in either direction. */
+    var ticking = false;
+    function spy() {
+      ticking = false;
+      var line = window.innerHeight * 0.3;
+      var current = 0;
+      for (var i = 0; i < heads.length; i++) {
+        if (heads[i].getBoundingClientRect().top - line <= 0) { current = i; } else { break; }
+      }
+      setActive(current);
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(spy); }
+    }, { passive: true });
+    window.addEventListener('resize', spy);
+    spy();
+  }
+
   function init() {
     root.classList.add('kinetic-ready');
+    initToc();
     initHeroCanvas();
     initCodeCopy();
     initSpotlight();

@@ -3,7 +3,7 @@ title: "SAC Policy for Autonomous Vehicles"
 collection: projects
 order: 11
 excerpt: "Adversarial attacks on autonomous-vehicle perception, and a Soft Actor-Critic policy trained to drive through the resulting chaos."
-image: /images/projects/SAC_Carla/icon.png
+image: /images/projects/SAC_Carla/cover.jpg
 tags:
   - Reinforcement Learning
   - Computer Vision

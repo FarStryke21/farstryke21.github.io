@@ -3,7 +3,7 @@ title: "Robot Sandbox"
 collection: projects
 order: 15
 excerpt: "Starter code for students new to robotics — manipulators and ground vehicles, each with kinematics, control, and a simulation environment ready to run."
-image: /images/projects/robot_playground/robot_playground.png
+image: /images/projects/robot_playground/cover.jpg
 tags:
   - Robotics
   - Controls

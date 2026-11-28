@@ -10,7 +10,7 @@ permalink: /search.json
   with commas, so the array never ends in a stray comma.
 {%- endcomment -%}
 {%- capture rows -%}
-  {%- assign pages = "Home|/|Homepage — about, news and selected work;Research|/research/|Research threads and publications;Projects|/projects/|All projects, filterable by topic;Writing|/writing/|Technical blog and articles published elsewhere;News|/news/|Every news item;Coursework|/coursework/|Graduate coursework at CMU;Formula Student|/formula_student/|DJS Racing — chassis, composites and business plan;CV|/resume/|Curriculum vitae and PDF download" | split: ";" -%}
+  {%- assign pages = "Home|/|Homepage — about, news and selected work;Research|/research/|Research threads and publications;Projects|/projects/|All projects, filterable by topic;Writing|/writing/|Technical blog and articles published elsewhere;News|/news/|Every news item;Coursework|/coursework/|Graduate coursework at CMU;Formula Student|/formula_student/|DJS Racing — chassis, composites and business plan;CV|/cv/|Curriculum vitae — education, publications, experience, teaching, skills; PDF download" | split: ";" -%}
   {%- for row in pages -%}
     {%- assign f = row | split: "|" -%}
     {"category":"Pages","title":{{ f[0] | jsonify }},"url":{{ f[1] | relative_url | jsonify }},"excerpt":{{ f[2] | jsonify }}}@@SEP@@

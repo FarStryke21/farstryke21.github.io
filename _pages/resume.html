@@ -1,125 +1,223 @@
 ---
 layout: archive
 title: "CV"
-permalink: /resume/
+permalink: /cv/
 author_profile: false
+excerpt: "CV of Aman Chulawala — PhD candidate at Carnegie Mellon working on robot learning and embodied intelligence."
 redirect_from:
+  - /resume/
   - /resume
-  - /cv/
+  - /cv
 ---
 
-{% include base_path %}
+{% comment %}
+  Web CV. Content mirrors files/CV_Aman.pdf; when one changes, change both.
+{% endcomment %}
 
 <p class="lede">
-  A summary is below; the full CV is available as a PDF.
+  PhD candidate at Carnegie Mellon working on robot learning and embodied
+  intelligence. The full CV is a two-page PDF; the essentials are below.
 </p>
 
 <div class="btn-row">
-  <a class="btn btn--primary" href="{{ base_path }}/files/Resume_Aman.pdf" download>
+  <a class="btn btn--primary btn--glow" href="{{ '/files/CV_Aman.pdf' | relative_url }}" download>
     <i class="fas fa-download" aria-hidden="true"></i> Download CV (PDF)
   </a>
-  <a class="btn" href="{{ base_path }}/files/Resume_Aman.pdf" target="_blank" rel="noopener">
+  <a class="btn btn--glass" href="{{ '/files/CV_Aman.pdf' | relative_url }}" target="_blank" rel="noopener">
     <i class="fas fa-external-link-alt" aria-hidden="true"></i> Open in new tab
   </a>
 </div>
 
-<h2>Summary</h2>
+<section class="section cv-section" id="summary">
+  <div class="section__head"><h2 class="section__title">Summary</h2></div>
+  <p>
+    PhD candidate in Mechanical Engineering at Carnegie Mellon (CERLAB,
+    advised by Kenji Shimada), working on robot learning and embodied
+    intelligence. My background is in 3D perception and planning for robotic
+    inspection — learning-based coverage viewpoint planning, point cloud
+    registration, and pose estimation — and I am comfortable across the stack,
+    from training policies in simulation to integrating sensors and deploying
+    on real arms and mobile platforms.
+  </p>
+</section>
 
-<p>
-  PhD candidate at Carnegie Mellon working on robot learning and embodied
-  intelligence, building on a background in 3D perception and planning for
-  robotic inspection. Comfortable across the stack — from learning-based
-  viewpoint planning and point cloud processing through to sensor integration
-  and deployment on real hardware.
-</p>
+{% include publications-list.html %}
 
-<h2>Education</h2>
-
-<div class="timeline">
-  <div class="timeline__row">
-    <div class="timeline__when">2025 &ndash; Present</div>
-    <div class="timeline__what">
-      <p class="timeline__title">PhD, Mechanical Engineering</p>
-      <p class="timeline__detail">Carnegie Mellon University · CERLAB, advised by Kenji Shimada. PhD candidate since September 2026.</p>
+<section class="section cv-section" id="education">
+  <div class="section__head"><h2 class="section__title">Education</h2></div>
+  <div class="timeline">
+    <div class="timeline__row">
+      <div class="timeline__when">Sep 2025 &ndash; Present</div>
+      <div class="timeline__what">
+        <p class="timeline__title">PhD Candidate, Mechanical Engineering · Carnegie Mellon University</p>
+        <p class="timeline__detail">CERLAB · Advisor: Prof. Kenji Shimada · PhD Qualifying Exams cleared Sep 2026</p>
+      </div>
+    </div>
+    <div class="timeline__row">
+      <div class="timeline__when">Aug 2022 &ndash; May 2024</div>
+      <div class="timeline__what">
+        <p class="timeline__title">MS, Mechanical Engineering (Research — Robotics &amp; Controls) · Carnegie Mellon University</p>
+        <p class="timeline__detail">GPA 4.0 / 4.0 · Thesis: learning-based coverage viewpoint planning</p>
+      </div>
+    </div>
+    <div class="timeline__row">
+      <div class="timeline__when">Aug 2018 &ndash; May 2022</div>
+      <div class="timeline__what">
+        <p class="timeline__title">BE, Mechanical Engineering · University of Mumbai</p>
+        <p class="timeline__detail">GPA 9.81 / 10.0 · DJS Racing Formula Student — <a href="{{ '/formula_student/' | relative_url }}">more &rarr;</a></p>
+      </div>
     </div>
   </div>
-  <div class="timeline__row">
-    <div class="timeline__when">2022 &ndash; 2024</div>
-    <div class="timeline__what">
-      <p class="timeline__title">MS, Mechanical Engineering (Research)</p>
-      <p class="timeline__detail">
-        Carnegie Mellon University · Robotics and Controls.
-        Thesis on learning-based coverage viewpoint planning.
-      </p>
-    </div>
-  </div>
-  <div class="timeline__row">
-    <div class="timeline__when">2018 &ndash; 2022</div>
-    <div class="timeline__what">
-      <p class="timeline__title">BE, Mechanical Engineering</p>
-      <p class="timeline__detail">University of Mumbai</p>
-    </div>
-  </div>
-</div>
+</section>
 
-<h2>Experience</h2>
+<section class="section cv-section" id="experience">
+  <div class="section__head"><h2 class="section__title">Research &amp; Industry Experience</h2></div>
+  <div class="timeline">
+    <div class="timeline__row">
+      <div class="timeline__when">Oct 2022 &ndash; Present</div>
+      <div class="timeline__what">
+        <p class="timeline__title">Graduate Research Assistant · Carnegie Mellon University, CERLAB</p>
+        <p class="timeline__detail">Advisor: Prof. Kenji Shimada · Pittsburgh, PA</p>
+        <ul class="cv-list">
+          <li>Doctoral research in <b>robot learning and embodied intelligence</b>, connecting learned decision-making with 3D perception and hardware deployment.</li>
+          <li>Built <b>CoverageEnv</b>, a suite of OpenAI Gym environments for coverage viewpoint planning, and trained a PPO policy that generalises across unseen objects — <b>90% average coverage in 4 s</b> on the ABC dataset.</li>
+          <li>Co-developed a <b>reprojection-based registration quality metric</b> and a view-confidence score for surface inspection.</li>
+          <li>Engineered a kinematically redundant <b>UR5e inspection and metrology pipeline</b> for additive-manufacturing post-processing, with an IKFast-based analytical solver and a GPU ray-casting kernel averaging <b>4 ms</b>.</li>
+          <li>Built a cross-platform <b>WebXR teleoperation stack</b> (Android, Meta Quest) and led a graduate team on automated sealant delamination and crater inspection.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="timeline__row">
+      <div class="timeline__when">May 2023 &ndash; Aug 2023</div>
+      <div class="timeline__what">
+        <p class="timeline__title">Robotic Systems Engineer (Intern) · Neocis</p>
+        <p class="timeline__detail">R&amp;D Systems Integration, surgical robotics · Miami, FL</p>
+        <ul class="cv-list">
+          <li>Designed a test station verifying actuator torque–current behaviour up to <b>50 N·m</b>, and a validation pipeline for loaded accuracy within <b>15 arcseconds</b>.</li>
+          <li>Built an <b>80 N·m</b> torque-loading station to replace a dynamometer; supported an end-effector camera subsystem for self-calibration and guided motions.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="timeline__row">
+      <div class="timeline__when">Aug 2021 &ndash; Oct 2021</div>
+      <div class="timeline__what">
+        <p class="timeline__title">Product Design Engineer (Intern) · RoboSlog</p>
+        <p class="timeline__detail">R&amp;D Product Development · New Delhi, India</p>
+        <ul class="cv-list">
+          <li>First intern at a smart-home hardware start-up: architected the IoT communication package behind three shipped products, and designed the control loop and part model for an auto-lock mechanism.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="timeline__row">
+      <div class="timeline__when">2020 &ndash; 2022</div>
+      <div class="timeline__what">
+        <p class="timeline__title">Undergraduate Researcher · University of Mumbai</p>
+        <p class="timeline__detail">Advisors: Dr. K. N. Vijaya Kumar, Dr. Vinit Katira, Prof. Prasad Shirodkar, Dr. Frank Crasta</p>
+        <ul class="cv-list">
+          <li>Engineered a composite anti-intrusion plate and a square-frustum impact attenuator for Formula Student vehicles (both patented), and a fiducial-marker method for chassis torsional-stiffness testing.</li>
+          <li>Bachelor's project: a real-time respiratory monitoring and control system for a modular ventilation platform.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
 
-<div class="timeline">
-  <div class="timeline__row">
-    <div class="timeline__when">2024 &ndash; Present</div>
-    <div class="timeline__what">
-      <p class="timeline__title">Researcher · Carnegie Mellon University</p>
-      <p class="timeline__detail">
-        Research at CERLAB, now centred on robot learning and embodied
-        intelligence. Earlier work built robotic inspection and metrology
-        pipelines: viewpoint planning, registration quality metrics, and
-        hardware/software integration across manipulators, mobile bases, and
-        3D sensors.
-      </p>
+<section class="section cv-section" id="teaching">
+  <div class="section__head"><h2 class="section__title">Teaching</h2></div>
+  <div class="cv-rows">
+    <div class="cv-row">
+      <p class="cv-row__what">Teaching Assistant, <i>DIY: Design and Fabrication</i> <span>— CMU, Prof. Kenji Shimada</span></p>
+      <span class="cv-row__when">Spring 2024, Spring 2025</span>
+    </div>
+    <div class="cv-row">
+      <p class="cv-row__what">Teaching Assistant, <i>Mechatronics</i> <span>— CMU, Prof. Victoria Webster-Wood</span></p>
+      <span class="cv-row__when">Fall 2023</span>
+    </div>
+    <div class="cv-row">
+      <p class="cv-row__what">Teaching Assistant, <i>Numerical Methods in Engineering</i> <span>— CMU, Prof. Jessica Zhang</span></p>
+      <span class="cv-row__when">Spring 2023</span>
     </div>
   </div>
-  <div class="timeline__row">
-    <div class="timeline__when">Summer 2023</div>
-    <div class="timeline__what">
-      <p class="timeline__title">Robotics System Integration Engineer · Neocis</p>
-      <p class="timeline__detail">Surgical robotics — systems integration and validation.</p>
-    </div>
-  </div>
-  <div class="timeline__row">
-    <div class="timeline__when">2022 &ndash; 2024</div>
-    <div class="timeline__what">
-      <p class="timeline__title">Graduate Researcher · Carnegie Mellon University</p>
-      <p class="timeline__detail">Coverage viewpoint planning and point cloud registration.</p>
-    </div>
-  </div>
-  <div class="timeline__row">
-    <div class="timeline__when">2021 &ndash; 2022</div>
-    <div class="timeline__what">
-      <p class="timeline__title">CAD and Product Design Intern · RoboSlog</p>
-    </div>
-  </div>
-  <div class="timeline__row">
-    <div class="timeline__when">2021 &ndash; 2022</div>
-    <div class="timeline__what">
-      <p class="timeline__title">Structural Lead · DJS Racing</p>
-      <p class="timeline__detail">
-        Formula Student — chassis design, carbon-fibre composites, and business
-        plan. <a href="{{ base_path }}/formula_student/">Read more &rarr;</a>
-      </p>
-    </div>
-  </div>
-</div>
+</section>
 
-<h2>Full CV</h2>
+<section class="section cv-section" id="patents">
+  <div class="section__head"><h2 class="section__title">Patents</h2></div>
+  <div class="cv-rows">
+    <div class="cv-row">
+      <p class="cv-row__what">Composite Anti-Intrusion Plate for Formula Student Vehicles <span>— University of Mumbai</span></p>
+      <span class="cv-row__when">Indian Patent 379355-001</span>
+    </div>
+    <div class="cv-row">
+      <p class="cv-row__what">Square Frustum Impact Attenuator for Formula Student Vehicles <span>— University of Mumbai</span></p>
+      <span class="cv-row__when">Indian Patent 381642-001</span>
+    </div>
+  </div>
+</section>
 
-<object class="doc-embed" data="{{ base_path }}/files/Resume_Aman.pdf" type="application/pdf">
-  <p>Your browser cannot display embedded PDFs.
-     <a href="{{ base_path }}/files/Resume_Aman.pdf">Download the CV instead</a>.</p>
-</object>
+<section class="section cv-section" id="skills">
+  <div class="section__head"><h2 class="section__title">Technical Skills</h2></div>
+  <dl class="skill-grid">
+    <div class="skill-group" data-spotlight>
+      <dt>Programming</dt>
+      <dd><ul class="tag-row"><li class="tag tag--accent">C++</li><li class="tag tag--accent">Python</li><li class="tag">Rust</li><li class="tag">C#</li><li class="tag">Java</li></ul></dd>
+    </div>
+    <div class="skill-group" data-spotlight>
+      <dt>ML &amp; 3D Vision</dt>
+      <dd><ul class="tag-row"><li class="tag">PyTorch</li><li class="tag">Open3D</li><li class="tag">PCL</li><li class="tag">OpenCV</li><li class="tag">Stable-Baselines3</li><li class="tag">Gymnasium</li><li class="tag">CUDA</li><li class="tag">cuDNN</li><li class="tag">cuBLAS</li><li class="tag">Eigen</li><li class="tag">Boost</li><li class="tag">NumPy</li></ul></dd>
+    </div>
+    <div class="skill-group" data-spotlight>
+      <dt>Robotics &amp; Simulation</dt>
+      <dd><ul class="tag-row"><li class="tag">ROS 1 &amp; 2</li><li class="tag">Isaac Sim / Omniverse</li><li class="tag">Drake</li><li class="tag">Gazebo</li><li class="tag">PyBullet</li><li class="tag">SolidWorks</li><li class="tag">Blender</li><li class="tag">MATLAB</li><li class="tag">ANSYS</li></ul></dd>
+    </div>
+    <div class="skill-group" data-spotlight>
+      <dt>Systems &amp; Comms</dt>
+      <dd><ul class="tag-row"><li class="tag">Docker</li><li class="tag">Linux</li><li class="tag">Git</li><li class="tag">NVIDIA Jetson</li><li class="tag">Unity</li><li class="tag">WebRTC</li><li class="tag">ZeroMQ</li><li class="tag">EtherCAT</li><li class="tag">CAN Bus</li><li class="tag">Protobuf</li><li class="tag">Arduino</li><li class="tag">PSoC</li></ul></dd>
+    </div>
+    <div class="skill-group" data-spotlight>
+      <dt>Hardware</dt>
+      <dd><ul class="tag-row"><li class="tag">UR5e / UR10e</li><li class="tag">KUKA iiwa</li><li class="tag">Denso VS</li><li class="tag">HEBI arms</li><li class="tag">Schunk Powerball</li></ul></dd>
+    </div>
+  </dl>
+  <p class="cv-meta">C++ and Python at an advanced level; Rust, C# and Java intermediate.</p>
+</section>
 
-<div class="doc-fallback">
-  <p>PDF preview is not available on small screens.</p>
-  <a class="btn btn--primary" href="{{ base_path }}/files/Resume_Aman.pdf">
-    <i class="fas fa-download" aria-hidden="true"></i> Download CV (PDF)
-  </a>
-</div>
+<section class="section cv-section" id="service">
+  <div class="section__head"><h2 class="section__title">Service &amp; Leadership</h2></div>
+  <div class="cv-rows">
+    <div class="cv-row">
+      <p class="cv-row__what">Business Plan Mentor, DJS Racing Formula Student</p>
+      <span class="cv-row__when">2022 &ndash; Present</span>
+    </div>
+    <div class="cv-row">
+      <p class="cv-row__what">Organising Staff, International Symposium on Academic Makerspaces</p>
+      <span class="cv-row__when">2023</span>
+    </div>
+    <div class="cv-row">
+      <p class="cv-row__what">Mentor, CMU Mentorship Program</p>
+      <span class="cv-row__when">2023</span>
+    </div>
+    <div class="cv-row">
+      <p class="cv-row__what">Reviewer, International Conference on Intelligent Manufacturing and Automation</p>
+      <span class="cv-row__when">2021</span>
+    </div>
+  </div>
+</section>
+
+<section class="section cv-section" id="full-cv">
+  <div class="section__head">
+    <h2 class="section__title">Full CV (PDF)</h2>
+    <a class="section__link" href="{{ '/files/CV_Aman.pdf' | relative_url }}" download>Download &darr;</a>
+  </div>
+
+  <object class="doc-embed" data="{{ '/files/CV_Aman.pdf' | relative_url }}" type="application/pdf">
+    <p>Your browser cannot display embedded PDFs.
+       <a href="{{ '/files/CV_Aman.pdf' | relative_url }}">Download the CV instead</a>.</p>
+  </object>
+
+  <div class="doc-fallback">
+    <p>PDF preview is not available on small screens.</p>
+    <a class="btn btn--primary" href="{{ '/files/CV_Aman.pdf' | relative_url }}" download>
+      <i class="fas fa-download" aria-hidden="true"></i> Download CV (PDF)
+    </a>
+  </div>
+</section>
