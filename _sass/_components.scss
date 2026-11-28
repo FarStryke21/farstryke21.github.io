@@ -156,6 +156,66 @@ figure.figure {
   align-items: start;
 
   .figure { margin: 0; }
+
+  /* Two-up figures are compared against each other, so each image fills its
+     column — small renders (128px GIFs) would otherwise sit as postage stamps. */
+  .figure img { width: 100%; }
+}
+
+/* Labelled media comparison grid: one row per item, columns per view.
+   Replaces <table>s of videos, which overflow on phones. */
+.compare-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+}
+
+.compare-grid__head,
+.compare-grid__row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.compare-grid__head {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.page__content .compare-grid__label,
+.compare-grid__label {
+  margin: 0;
+  max-width: none;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.compare-grid video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+@media (max-width: 37.5em) {
+  .compare-grid__head,
+  .compare-grid__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compare-grid__head span:first-child { display: none; }
+  .compare-grid__label { grid-column: 1 / -1; }
 }
 
 /* Buttons ----------------------------------------------------------------- */

@@ -15,43 +15,49 @@ tags:
 
 <div class="btn-row">
   <a class="btn btn--primary" href="https://sites.google.com/andrew.cmu.edu/shipbot-by-black-flag/home" target="_blank" rel="noopener">
-    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
-    <span>Project site</span>
+    <i class="fas fa-external-link-alt" aria-hidden="true"></i> Project site
   </a>
 </div>
 
 <p>
-  Cargo vessels need routine checks — valves, gauges, breakers — carried out in
-  cramped, corroded, moving spaces that are unpleasant to send a person into and
-  unpleasant for hardware to survive. <b>BlackFlag</b> was our answer to that
-  brief: a utility robot built over a semester-long mechatronics capstone, with
-  enough dexterity to operate ship fittings and enough robustness to keep
-  working in a marine environment.
+  Cargo vessels need routine checks on valves, gauges and breakers, carried out
+  in cramped, corroded, moving spaces that are unpleasant to send a person into
+  and hard on hardware. <b>BlackFlag</b> was our answer to that brief: a utility
+  robot built over a semester-long mechatronics capstone (24-778, Mechatronics
+  Design, with Prof. Cameron Riviere and Prof. Zeynep Temel), with enough
+  dexterity to operate ship fittings and enough robustness to keep working in a
+  marine environment.
 </p>
 
-<div class="figure">
-  <img src="/images/projects/Shipbot/icon.png" alt="">
-  <div class="figure__caption">The BlackFlag marine vessel support robot.</div>
-</div>
+<figure class="figure">
+  <img src="/images/projects/Shipbot/icon.png"
+       alt="The BlackFlag prototype on a lab bench: a red-and-silver 5-DoF HEBI arm mounted on a wheeled aluminum-frame base, with a depth camera on the arm.">
+  <figcaption class="figure__caption">The BlackFlag prototype: a 5-DoF HEBI manipulator on a mobile base, on the bench at CMU.</figcaption>
+</figure>
 
 <p>
-  The system pairs a 5-degree-of-freedom revolute arm with a mobile base and a
-  custom perception package. Five degrees of freedom is the interesting
-  constraint: it is one short of being able to reach an arbitrary pose, so the
-  arm has to be positioned by the base rather than solving for reach on its own
-  — which makes navigation and manipulation a single coupled problem instead of
-  two separate ones.
+  The system pairs a 5-DoF revolute arm with a mobile base and a custom
+  perception package. Five degrees of freedom is the interesting constraint: it
+  is one short of reaching an arbitrary pose, so the base has to position the arm
+  rather than the arm solving for reach on its own. That makes navigation and
+  manipulation one coupled problem instead of two.
 </p>
 
 <h2>My role</h2>
 
 <p>
-  I led the <b>perception and sensing subsystem</b> across the five-person team,
-  and took on software integration and the final deployment of the working
-  system. Perception is what tells the arm where a valve actually is, as opposed
-  to where the model says it should be — the gap that decides whether a
-  manipulation attempt succeeds or scrapes past.
+  I led the <b>perception and sensing subsystem</b> on the five-person team, and
+  took on software integration and the final deployment of the working system.
+  Perception is what tells the arm where a valve actually is, as opposed to where
+  the model says it should be, and that gap decides whether a manipulation
+  attempt succeeds or scrapes past.
 </p>
+
+<ul>
+  <li>Built the perception model, combining <b>YOLOv8</b> with <b>Hough transforms</b>, to locate each task target and read its current state.</li>
+  <li>Developed <b>eye-in-hand visual servoing</b> for the manipulator, to fine-tune task localization and execution once the arm is close.</li>
+  <li>Wrote the <b>ROS control and planning package</b> that tracks tasks and runs them autonomously in the environment.</li>
+</ul>
 
 <p>
   Full build details, subsystem breakdowns and demonstration footage are on the
