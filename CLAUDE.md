@@ -122,7 +122,9 @@ homepage strip both hide themselves when there are no posts and no articles.
 **A blog post** — `_posts/YYYY-MM-DD-slug.md`, served at `/writing/slug/`.
 Start from `_drafts/template-technical-post.md`, which shows the front matter
 (`title`, `date`, `excerpt`, `tags`), `math: true` (loads KaTeX for that page
-only; `$…$`, `$$…$$`, `\(…\)`, `\[…\]`), a `.callout`, code and a figure.
+only; use kramdown's protected `$$…$$` for inline math containing `|`, `\{`,
+multiple `_`, or `*`, and indent display equations inside lists by 3 spaces),
+`toc: true` (sticky "On this page" rail), a `.callout`, code and a figure.
 Preview drafts with `bundle exec jekyll build --drafts …`, then rebuild without
 it. Posts appear under "Technical Blog" on `/writing/` and in the homepage
 Writing section.
