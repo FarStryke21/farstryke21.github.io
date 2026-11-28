@@ -2421,9 +2421,17 @@ html.cmdk-open { overflow: hidden; }
   align-items: center;
   margin: var(--space-6) 0;
   padding: var(--space-5);
-  background: var(--surface-raised);
+  position: relative;
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.25s var(--ease);
+  @include spotlight;
+
+  > * { position: relative; z-index: 1; }
+
+  &:hover { border-color: var(--border-strong); }
 
   h2 {
     margin-top: 0;
@@ -2481,6 +2489,23 @@ html.cmdk-open { overflow: hidden; }
   }
 }
 
+/* News page: the rail timeline in an elevated panel ------------------------ */
+
+.news-panel {
+  position: relative;
+  margin: var(--space-6) 0;
+  padding: clamp(1rem, 2.6vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  @include spotlight;
+
+  > * { position: relative; z-index: 1; }
+
+  .news--rail .news__item { font-size: var(--step-0); }
+}
+
 /* Coursework -------------------------------------------------------------- */
 
 .semester {
@@ -2509,8 +2534,13 @@ html.cmdk-open { overflow: hidden; }
 }
 
 .course {
-  padding: var(--space-4) 0;
+  padding: var(--space-4) var(--space-3);
+  margin-inline: calc(-1 * var(--space-3));
   border-top: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: background-color 0.2s var(--ease);
+
+  &:hover { background: var(--surface-raised); }
 
   &:last-child {
     border-bottom: 1px solid var(--border);
@@ -2525,7 +2555,7 @@ html.cmdk-open { overflow: hidden; }
 }
 
 .course__code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--step--1);
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
