@@ -1,4 +1,43 @@
 <script src="{{ base_path }}/assets/js/main.min.js"></script>
 
+<!-- Light/dark toggle. Pairs with the pre-paint script in head/custom.html.
+     No // comments: the compress layout joins lines. -->
+<script>
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) { return; }
+    var root = document.documentElement;
+    var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function current() {
+      var set = root.getAttribute('data-theme');
+      if (set === 'light' || set === 'dark') { return set; }
+      return mq && mq.matches ? 'dark' : 'light';
+    }
+
+    function label() {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      var text = 'Switch to ' + next + ' theme';
+      btn.setAttribute('aria-label', text);
+      btn.setAttribute('title', text);
+    }
+
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      label();
+    });
+
+    if (mq) {
+      var onChange = function () { label(); };
+      if (mq.addEventListener) { mq.addEventListener('change', onChange); }
+      else if (mq.addListener) { mq.addListener(onChange); }
+    }
+
+    label();
+  })();
+</script>
+
 {% include analytics.html %}
 {% include /comments-providers/scripts.html %}
