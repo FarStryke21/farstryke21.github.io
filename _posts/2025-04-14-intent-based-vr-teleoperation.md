@@ -1,6 +1,6 @@
 ---
 title: "Intent-Based VR Teleoperation: Inferring Goals and Enforcing Constraints Without Fighting the Operator"
-date: 2026-11-25
+date: 2025-04-14
 excerpt: "Direct 6-DoF VR teleoperation is intuitive for coarse motion and exhausting for precision tasks. Shared autonomy bridges the gap by inferring operator intent and turning it into smooth geometric and safety constraints."
 tags:
   - Teleoperation
@@ -80,7 +80,7 @@ $$
 \nabla_q h_i(q)^\top \dot{q} \;\ge\; -\gamma\, h_i(q) \quad \forall i
 $$
 
-In **BarrierIK** (Guler et al., [arXiv:2603.01705](https://arxiv.org/abs/2603.01705), ICRA 2026), CBF constraints are integrated directly into the inverse kinematics layer of a shared-autonomy teleoperation stack and validated in a VR user study. Because safety is enforced *after* intent blending at the joint-velocity level, the robot smoothly slides tangentially along obstacle boundaries, respects joint limits, and never executes an unsafe post-blend compromise — even if the human and the intent predictor momentarily disagree.
+Grounded in the Control Barrier Function QP formulation (Ames et al., [arXiv:1903.11199](https://arxiv.org/abs/1903.11199), ECC 2019), placing CBF constraints directly inside the velocity/IK layer of a shared-autonomy teleoperation stack guarantees safety *after* intent blending. Because safety is enforced at the joint-velocity level, the robot smoothly slides tangentially along obstacle boundaries, respects joint limits, and never executes an unsafe post-blend compromise — even if the human and the intent predictor momentarily disagree.
 
 <div class="callout" markdown="1">
 **Why VR makes intent constraints feel natural.** Unlike a 2D joystick, a VR headset gives you a visual feedback channel right in the operator's field of view. Rendering the inferred target highlight, active fixture funnel, and safety boundary transparently in VR turns assistance from a mysterious invisible force into a legible tool the operator can trust — or deliberately override.
@@ -90,7 +90,7 @@ In **BarrierIK** (Guler et al., [arXiv:2603.01705](https://arxiv.org/abs/2603.01
 
 One underappreciated lesson from VR user studies is that **the best arbitration curve varies from person to person — and from task to task**. Experts often prefer light tremor damping and hard collision barriers; novices prefer stronger alignment funnels. Work on **user-customizable shared control in VR** ([arXiv:2403.13177](https://arxiv.org/abs/2403.13177)) exposes assistance gains and active constraints directly inside the headset UI so operators can tune how assertive the robot is without leaving the workspace.
 
-Even more recently, VR shared autonomy has become a force multiplier for **robot learning data collection** itself. In hybrid arm-hand teleoperation ([arXiv:2511.00139](https://arxiv.org/abs/2511.00139)), the human uses VR to guide macro arm trajectories while a learned VLA policy handles fine dexterous finger coordination under shared autonomy — reducing operator fatigue while producing cleaner, higher-success demonstrations for downstream imitation learning.
+VR shared autonomy also pays dividends for **robot learning data collection**: damping jitter and keeping the end-effector safely aligned near contact surfaces cuts operator fatigue and produces cleaner, more consistent demonstrations for downstream imitation learning.
 
 ## Key Design Principles for Real Hardware
 
@@ -107,8 +107,7 @@ Building intent-driven VR teleoperation that operators actually enjoy using come
 
 1. A. D. Dragan and S. S. Srinivasa. *Formalizing Assistive Teleoperation*. Robotics: Science and Systems (RSS), 2012.
 2. S. Javdani, S. S. Srinivasa, and J. A. Bagnell. *Shared Autonomy via Hindsight Optimization*. Robotics: Science and Systems (RSS), 2015.
-3. *User-customizable Shared Control for Robot Teleoperation via Virtual Reality*. IROS, 2024. [arXiv:2403.13177](https://arxiv.org/abs/2403.13177)
-4. *Diffusion-based Virtual Fixtures*. 2024. [arXiv:2411.02169](https://arxiv.org/abs/2411.02169)
-5. *Toward Zero-Shot User Intent Recognition in Shared Autonomy*. 2025. [arXiv:2501.08389](https://arxiv.org/abs/2501.08389)
-6. *End-to-End Dexterous Arm-Hand VLA Policies via Shared Autonomy: VR Teleoperation Augmented by Autonomous Hand VLA Policy for Efficient Data Collection*. 2025. [arXiv:2511.00139](https://arxiv.org/abs/2511.00139)
-7. B. Guler, K. Pompetzki, Y. Sun, S. Manschitz, and J. Peters. *A Safety-Aware Shared Autonomy Framework with BarrierIK Using Control Barrier Functions*. ICRA, 2026. [arXiv:2603.01705](https://arxiv.org/abs/2603.01705)
+3. A. D. Ames, S. Coogan, M. Egerstedt, G. Notomista, K. Sreenath, and P. Tabuada. *Control Barrier Functions: Theory and Applications*. European Control Conference (ECC), 2019. [arXiv:1903.11199](https://arxiv.org/abs/1903.11199)
+4. *User-customizable Shared Control for Robot Teleoperation via Virtual Reality*. IROS, 2024. [arXiv:2403.13177](https://arxiv.org/abs/2403.13177)
+5. *Diffusion-based Virtual Fixtures*. 2024. [arXiv:2411.02169](https://arxiv.org/abs/2411.02169)
+6. *Toward Zero-Shot User Intent Recognition in Shared Autonomy*. 2025. [arXiv:2501.08389](https://arxiv.org/abs/2501.08389)

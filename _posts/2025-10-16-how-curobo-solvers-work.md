@@ -1,6 +1,6 @@
 ---
 title: "Inside cuRobo: How GPU-Parallelized Motion Solvers Plan Collision-Free Trajectories in Milliseconds"
-date: 2026-11-22
+date: 2025-10-16
 excerpt: "Classical CPU motion planners search configuration space sequentially and take seconds. Here is how cuRobo-style solvers reformulate kinematics, collision checking, and trajectory optimization to run massively in parallel on GPUs."
 tags:
   - Planning

@@ -1,6 +1,6 @@
 ---
 title: "Conformal Prediction in Robotics: From Distribution-Free Guarantees to Closed-Loop Safety"
-date: 2026-11-27
+date: 2026-05-18
 excerpt: "How a remarkably simple quantile trick turns black-box neural networks, VLMs, and generative robot policies into uncertainty estimators with finite-sample coverage guarantees."
 tags:
   - Robot Learning
@@ -55,7 +55,7 @@ Notice what this guarantee does and does not say. It holds for *any* sample size
 
 ## Where Conformal Prediction Fits in Robotics
 
-Over the past three years, conformal prediction has moved rapidly from statistical theory into four distinct layers of the robotics stack.
+Over the past three years, conformal prediction has moved rapidly from statistical theory into three distinct layers of the robotics stack.
 
 ### 1. Safe Motion Planning Around Dynamic Agents
 When a mobile robot or autonomous vehicle plans around humans, learned trajectory predictors (LSTMs, transformers, diffusion forecasters) output point predictions with no calibrated error bars. In **Safe Planning in Dynamic Environments using Conformal Prediction**, Lindemann et al. ([arXiv:2210.10254](https://arxiv.org/abs/2210.10254), IEEE RA-L 2023) calibrate multi-step prediction errors across offline trajectories of dynamic agents, turning each forecast step into a guaranteed radius $R_\tau$. Feeding those conformal regions directly as collision-avoidance constraints inside a Model Predictive Controller (MPC) gives probabilistic safety guarantees over the entire planning horizon without knowing the true distribution of human motion.
@@ -63,7 +63,7 @@ When a mobile robot or autonomous vehicle plans around humans, learned trajector
 ### 2. Uncertainty Alignment for LLM & VLM Planners
 Foundation models fail differently than trajectory forecasters: given an ambiguous natural-language command (*"Bring me the bowl"* when two bowls sit on the counter), an LLM planner will happily pick one with high verbal confidence. **KnowNo** (Ren et al., [arXiv:2307.01928](https://arxiv.org/abs/2307.01928), CoRL 2023) applies conformal prediction to next-token action probabilities over candidate plans. If the calibrated prediction set $\mathcal{C}(x)$ contains only one option, the robot executes autonomously; if $$|\mathcal{C}(x)| > 1$$, the robot asks the human for clarification across the options in the set. That single mechanism turns a user-chosen risk budget $\alpha$ into a provable trade-off between task success rate and human intervention rate.
 
-The same machinery extends directly to active perception. In [Explore-EQA](https://arxiv.org/abs/2403.15941) (which I discuss in more detail in [my post on Embodied QA under uncertainty](/writing/embodied-qa-under-uncertainty/)), conformal prediction calibrates VLM answer sets so an exploring robot stops moving only once visual evidence collapses the prediction set to a confident answer.
+The same machinery extends directly to active perception. In [Explore-EQA](https://arxiv.org/abs/2403.15941) (see also my follow-up note on [Embodied QA under uncertainty](/writing/embodied-qa-under-uncertainty/)), conformal prediction calibrates VLM answer sets so an exploring robot stops moving only once visual evidence collapses the prediction set to a confident answer.
 
 ### 3. Runtime Failure Detection for Generative Robot Policies
 Diffusion policies and flow-matching visuomotor policies have raised the bar for dexterous manipulation, yet they still fail silently when observations drift off the training manifold. **FIPER** (Römer et al., [arXiv:2510.09459](https://arxiv.org/abs/2510.09459), NeurIPS 2025) tackles runtime failure prediction *without requiring any failure trajectories during calibration*. It combines out-of-distribution observation scoring (via Random Network Distillation in embedding space) with an **action-chunk entropy (ACE)** score capturing multimodal uncertainty across sampled action chunks, then uses conformal prediction over a small set of *successful* rollouts to set statistically calibrated alarm thresholds. Because only nominal rollouts are needed, the method sidesteps the impractical problem of collecting representative failures on physical hardware.
