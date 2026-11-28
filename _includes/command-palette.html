@@ -1,0 +1,31 @@
+{% comment %}
+  ⌘K command palette. Behaviour lives in assets/js/palette.js; the index is
+  /search.json. Hidden until opened, so it costs nothing on page load.
+{% endcomment %}
+<div class="cmdk" id="cmdk" hidden
+  data-index="{{ '/search.json' | relative_url }}"
+  data-cv="{{ '/files/Resume_Aman.pdf' | relative_url }}"
+  data-github="https://github.com/{{ site.author.github }}"
+  data-scholar="{{ site.author.googlescholar }}"
+  data-email="{{ site.author.email }}">
+  <div class="cmdk__backdrop" data-cmdk-close></div>
+  <div class="cmdk__panel" role="dialog" aria-modal="true" aria-label="Quick navigation">
+    <div class="cmdk__search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </svg>
+      <input class="cmdk__input" id="cmdk-input" type="text"
+        placeholder="Search research, projects, writing…"
+        autocomplete="off" autocorrect="off" spellcheck="false"
+        role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
+      <kbd class="cmdk__esc">esc</kbd>
+    </div>
+    <div class="cmdk__list" id="cmdk-list" role="listbox" aria-label="Results"></div>
+    <div class="cmdk__footer" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> open</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>

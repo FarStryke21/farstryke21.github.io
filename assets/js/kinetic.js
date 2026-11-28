@@ -1,15 +1,16 @@
 /*
  * kinetic.js — motion layer for the site.
  *
- *   1. Hero canvas: a 3-link planar arm solving analytic IK toward a
- *      spring-damped target. Follows the pointer over .hero-stage, otherwise
- *      patrols a figure-8. Theme-aware, DPR-correct, pauses off-screen, and
- *      draws a single still frame under prefers-reduced-motion.
+ *   1. Hero canvas: a 3-joint arm with a parallel-jaw gripper, analytic IK
+ *      plus per-joint angular springs. Follows the pointer over .hero-stage
+ *      (pinches on click), otherwise patrols a figure-8. Theme-aware,
+ *      DPR-correct, pauses off-screen, still frame under reduced motion.
  *   2. Cursor spotlight: sets --mx / --my on [data-spotlight] and .card.
  *   3. Scroll reveal: adds .is-visible to [data-reveal] (optional
  *      data-reveal-delay in ms). CSS only hides these under html.js-kinetic,
  *      with a timed failsafe, so content is never stranded if this fails.
  *   4. Mobile drawer toggle and the top scroll-progress bar.
+ *   5. Copy buttons on code blocks in posts and detail pages.
  *
  * Loaded as an external file so the compress layout never touches it.
  */
@@ -56,8 +57,24 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 1. Hero IK canvas                                                   */
+  /* 1. Hero manipulator canvas (v2)                                     */
   /* ------------------------------------------------------------------ */
+  /*
+   * A 3-joint planar arm with a parallel-jaw gripper.
+   *
+   *   target  — Cartesian point, spring-damped toward the goal (pointer or
+   *             figure-8 patrol).
+   *   IK      — wrist = target - L3 * approach; 2-link analytic solve for the
+   *             wrist with elbow-up branch selection plus hysteresis, so the
+   *             elbow never flips when the wrist passes over the base.
+   *             q3 closes the chain to the approach angle.
+   *   joints  — each joint angle is its own angular spring toward the IK
+   *             solution (wrapped the short way round), and forward
+   *             kinematics on those smoothed angles is what gets drawn. This
+   *             is what removes the snapping of v1.
+   *   reach   — goals outside the annulus are projected onto it, and the
+   *             gripper keeps pointing at the real cursor.
+   */
 
   function initHeroCanvas() {
     var canvas = document.getElementById('hero-canvas');
@@ -66,24 +83,38 @@
 
     var ctx = canvas.getContext('2d');
     var palette = readPalette();
+    var monoFont = (getComputedStyle(root).getPropertyValue('--font-mono') || 'monospace').trim();
+
     var W = 0, H = 0, dpr = 1;
+    var narrow = false;
     var base = { x: 0, y: 0 };
-    var L1 = 0, L2 = 0, L3 = 0;
+    var L1 = 0, L2 = 0, L3 = 0, R = 0, rMin = 0;
     var target = { x: 0, y: 0, vx: 0, vy: 0 };
-    var patrolC = { x: 0, y: 0, ax: 0, ay: 0 };
-    var portrait = stage.querySelector('.portrait-frame');
     var goal = { x: 0, y: 0 };
+    var aim = { x: 0, y: 0 };
+    var patrolC = { x: 0, y: 0, ax: 0, ay: 0 };
     var pointer = null;
+
+    var J = [{ a: -1.9, v: 0 }, { a: 0.9, v: 0 }, { a: 0.4, v: 0 }];
+    var elbowSign = 1;
+
+    var grip = { a: 0.6, v: 0 };
+    var pinchUntil = 0;
+    var ripples = [];
+
     var trail = [];
-    var TRAIL_MAX = 90;
+    var TRAIL_MAX = 70;
     var running = false;
     var visible = true;
     var rafId = 0;
     var last = 0;
     var t = 0;
+    var telemetry = '';
+    var telemetryAt = 0;
 
-    /* Layout: base sits right-of-centre so the arm frames the text rather
-       than running through it. On narrow screens it moves down and right. */
+    function wrap(a) { return Math.atan2(Math.sin(a), Math.cos(a)); }
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
     function layout() {
       var rect = canvas.getBoundingClientRect();
       W = Math.max(1, rect.width);
@@ -93,92 +124,109 @@
       canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      var narrow = W < 768 || !portrait;
-      var reach;
+      narrow = W < 768;
       if (narrow) {
-        /* Stacked layout: tuck the base bottom-right, sweep behind the text. */
-        reach = Math.min(H * 0.45, W * 0.6);
-        base.x = W * 0.84;
-        base.y = H * 0.96;
-        patrolC.x = base.x - reach * 0.45;
-        patrolC.y = base.y - reach * 0.6;
-        patrolC.ax = reach * 0.35;
-        patrolC.ay = reach * 0.18;
+        R = Math.min(W * 0.72, H * 0.55);
+        base.x = W * 0.82;
+        base.y = H - 30;
+        patrolC.x = base.x - R * 0.4;
+        patrolC.y = base.y - R * 0.55;
+        patrolC.ax = R * 0.3;
+        patrolC.ay = R * 0.16;
       } else {
-        /* Desktop: plant the base just below-left of the portrait card and
-           work the open band between the text column and the card, so the
-           arm is never hidden behind the photo. */
-        var pr = portrait.getBoundingClientRect();
-        var left = pr.left - rect.left;
-        var top = pr.top - rect.top;
-        reach = Math.min(pr.height * 1.05, 380);
-        base.x = left - 18;
-        base.y = top + pr.height + 70;
-        patrolC.x = left - reach * 0.24;
-        patrolC.y = top + pr.height * 0.8;
-        patrolC.ax = reach * 0.2;
-        patrolC.ay = reach * 0.24;
+        /* Bottom-centre-right of the stage: the arm sweeps the open middle
+           band and can still reach the headline on the left. */
+        R = Math.min(W * 0.56, H * 0.92, 620);
+        base.x = W * 0.56;
+        base.y = H - 34;
+        patrolC.x = base.x + R * 0.06;
+        patrolC.y = base.y - R * 0.5;
+        patrolC.ax = R * 0.32;
+        patrolC.ay = R * 0.14;
       }
-      L1 = reach * 0.46;
-      L2 = reach * 0.38;
-      L3 = reach * 0.16;
+      L1 = R * 0.42;
+      L2 = R * 0.36;
+      L3 = R * 0.22;
+      rMin = Math.max(L3 + Math.abs(L1 - L2) + 12, R * 0.3);
+
       if (!target.x) {
         patrol(0);
         target.x = goal.x;
         target.y = goal.y;
+        aim.x = goal.x;
+        aim.y = goal.y - 1;
+        settle();
       }
     }
 
-    /* Figure-8 inspection sweep inside the reachable workspace. */
     function patrol(time) {
-      goal.x = patrolC.x + Math.sin(time * 0.45) * patrolC.ax;
-      goal.y = patrolC.y + Math.sin(time * 0.9) * patrolC.ay;
+      goal.x = patrolC.x + Math.sin(time * 0.42) * patrolC.ax;
+      goal.y = patrolC.y + Math.sin(time * 0.84) * patrolC.ay;
     }
 
-    /* Analytic IK. The tool link keeps a fixed approach direction (pointing
-       away from the base), so the wrist position is known and the first two
-       links reduce to the classic 2-link solution. */
-    function solve(px, py) {
-      var dx = px - base.x;
-      var dy = py - base.y;
-      var phi = Math.atan2(dy, dx);
-      var wx = px - L3 * Math.cos(phi);
-      var wy = py - L3 * Math.sin(phi);
+    /* Keep a point inside the reachable annulus and above the floor. */
+    function project(p) {
+      var dx = p.x - base.x;
+      var dy = Math.min(p.y - base.y, -24);
+      var d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var r = clamp(d, rMin, R - 2);
+      return { x: base.x + dx / d * r, y: base.y + dy / d * r };
+    }
 
-      var rx = wx - base.x;
-      var ry = wy - base.y;
-      var d = Math.sqrt(rx * rx + ry * ry);
-      var minR = Math.abs(L1 - L2) + 2;
-      var maxR = L1 + L2 - 1;
-      if (d > maxR || d < minR) {
-        var clamped = Math.max(minR, Math.min(maxR, d));
-        var s = clamped / (d || 1);
-        rx *= s;
-        ry *= s;
-        d = clamped;
-        wx = base.x + rx;
-        wy = base.y + ry;
+    /* IK for a tool-tip point p with the tool pointing along phi. */
+    function solveIK(p, phi) {
+      var wx = p.x - L3 * Math.cos(phi) - base.x;
+      var wy = p.y - L3 * Math.sin(phi) - base.y;
+      var d = Math.sqrt(wx * wx + wy * wy);
+      var lo = Math.abs(L1 - L2) + 1;
+      var hi = L1 + L2 - 1;
+      if (d > hi || d < lo) {
+        var s = clamp(d, lo, hi) / (d || 1);
+        wx *= s; wy *= s; d *= s;
+      }
+      var c2 = clamp((d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2), -1, 1);
+      var q2abs = Math.acos(c2);
+
+      function branch(sign) {
+        var q2 = sign * q2abs;
+        var q1 = Math.atan2(wy, wx) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+        return { q1: q1, q2: q2, ey: base.y + L1 * Math.sin(q1) };
       }
 
-      var cos2 = (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2);
-      cos2 = Math.max(-1, Math.min(1, cos2));
-      var q2 = -Math.acos(cos2);               /* elbow-up */
-      var q1 = Math.atan2(ry, rx) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
-
-      var ex = base.x + L1 * Math.cos(q1);
-      var ey = base.y + L1 * Math.sin(q1);
-
-      return {
-        q1: q1,
-        q2: q2,
-        phi: phi,
-        elbow: { x: ex, y: ey },
-        wrist: { x: wx, y: wy },
-        tool: { x: wx + L3 * Math.cos(phi), y: wy + L3 * Math.sin(phi) }
-      };
+      /* Prefer the branch whose elbow sits higher (smaller y); only switch
+         when the other is clearly better, so it never chatters. */
+      var cur = branch(elbowSign);
+      var alt = branch(-elbowSign);
+      if (alt.ey < cur.ey - L1 * 0.06) {
+        elbowSign = -elbowSign;
+        cur = alt;
+      }
+      return [cur.q1, cur.q2, wrap(phi - cur.q1 - cur.q2)];
     }
 
-    function step(dt) {
+    /* Forward kinematics on the smoothed joint angles. */
+    function fk() {
+      var a1 = J[0].a;
+      var a2 = a1 + J[1].a;
+      var a3 = a2 + J[2].a;
+      var e = { x: base.x + L1 * Math.cos(a1), y: base.y + L1 * Math.sin(a1) };
+      var w = { x: e.x + L2 * Math.cos(a2), y: e.y + L2 * Math.sin(a2) };
+      return { a1: a1, a2: a2, a3: a3, elbow: e, wrist: w };
+    }
+
+    function desiredJoints() {
+      var p = project(target);
+      var phi = Math.atan2(aim.y - p.y, aim.x - p.x);
+      if (!isFinite(phi)) { phi = -Math.PI / 2; }
+      return solveIK(p, phi);
+    }
+
+    function settle() {
+      var q = desiredJoints();
+      for (var i = 0; i < 3; i++) { J[i].a = q[i]; J[i].v = 0; }
+    }
+
+    function step(dt, now) {
       t += dt;
       if (pointer) {
         goal.x = pointer.x;
@@ -186,20 +234,62 @@
       } else {
         patrol(t);
       }
-      /* Critically-damped-ish spring toward the goal. */
-      var k = pointer ? 60 : 28;
-      var c = pointer ? 13 : 9;
+
+      var k = pointer ? 70 : 26;
+      var c = 2 * Math.sqrt(k) * 0.9;
       target.vx += (k * (goal.x - target.x) - c * target.vx) * dt;
       target.vy += (k * (goal.y - target.y) - c * target.vy) * dt;
       target.x += target.vx * dt;
       target.y += target.vy * dt;
+
+      /* Approach direction. Well inside the workspace the jaws come in
+         top-down, like a pick-and-place grasp, which keeps the wrist away
+         from the base and the elbow comfortably open. Toward the edge of
+         reach it blends to radial (the only way to get there), and out of
+         reach it points at the real goal. Eased so the wrist swings. */
+      var p = project(target);
+      var outOfReach = Math.hypot(goal.x - p.x, goal.y - p.y) > 6;
+      var ax, ay;
+      if (outOfReach) {
+        ax = goal.x; ay = goal.y;
+      } else {
+        var dx = p.x - base.x, dy = p.y - base.y;
+        var d = Math.hypot(dx, dy) || 1;
+        var blend = clamp((d - R * 0.55) / (R * 0.35), 0, 1);
+        var rad = Math.atan2(dy, dx);
+        var phi = Math.PI / 2 + wrap(rad - Math.PI / 2) * blend;
+        ax = p.x + Math.cos(phi) * 60;
+        ay = p.y + Math.sin(phi) * 60;
+      }
+      var ease = Math.min(1, dt * 8);
+      aim.x += (ax - aim.x) * ease;
+      aim.y += (ay - aim.y) * ease;
+
+      var q = desiredJoints();
+      var kj = 150, cj = 2 * Math.sqrt(kj) * 0.95;
+      for (var i = 0; i < 3; i++) {
+        var err = wrap(q[i] - J[i].a);
+        J[i].v += (kj * err - cj * J[i].v) * dt;
+        J[i].a = wrap(J[i].a + J[i].v * dt);
+      }
+
+      /* Gripper opens with speed, relaxes when settled, pinches on click. */
+      var speed = Math.hypot(target.vx, target.vy);
+      var want = clamp(0.32 + speed / 1100, 0.32, 1);
+      var pinching = now < pinchUntil;
+      if (pinching) { want = 0.04; }
+      var kg = pinching ? 260 : 60;
+      grip.v += (kg * (want - grip.a) - 2 * Math.sqrt(kg) * grip.v) * dt;
+      grip.a = clamp(grip.a + grip.v * dt, 0, 1);
     }
 
-    function drawGrid() {
+    /* ---------------- drawing ---------------- */
+
+    function drawBackdrop() {
       var spacing = 40;
       ctx.lineWidth = 1;
       ctx.strokeStyle = palette.faint;
-      ctx.globalAlpha = 0.07;
+      ctx.globalAlpha = 0.14;
       ctx.beginPath();
       for (var x = (base.x % spacing); x < W; x += spacing) {
         ctx.moveTo(Math.round(x) + 0.5, 0);
@@ -211,187 +301,327 @@
       }
       ctx.stroke();
 
-      /* Polar workspace rings around the base. */
-      var reach = L1 + L2 + L3;
-      ctx.globalAlpha = 0.14;
-      ctx.setLineDash([2, 6]);
+      ctx.globalAlpha = 0.3;
+      ctx.setLineDash([2, 7]);
       for (var i = 1; i <= 4; i++) {
         ctx.beginPath();
-        ctx.arc(base.x, base.y, reach * i / 4, Math.PI, Math.PI * 2);
+        ctx.arc(base.x, base.y, R * i / 4, Math.PI, Math.PI * 2);
         ctx.stroke();
       }
       ctx.setLineDash([]);
 
-      /* Angular ticks every 15 degrees on the outer ring. */
-      ctx.globalAlpha = 0.18;
+      ctx.globalAlpha = 0.35;
       ctx.beginPath();
-      for (var a = 0; a <= 12; a++) {
-        var ang = Math.PI + a * Math.PI / 12;
-        var r0 = reach;
-        var r1 = reach + (a % 3 === 0 ? 10 : 5);
-        ctx.moveTo(base.x + r0 * Math.cos(ang), base.y + r0 * Math.sin(ang));
+      for (var a = 0; a <= 24; a++) {
+        var ang = Math.PI + a * Math.PI / 24;
+        var r1 = R + (a % 6 === 0 ? 12 : 5);
+        ctx.moveTo(base.x + R * Math.cos(ang), base.y + R * Math.sin(ang));
         ctx.lineTo(base.x + r1 * Math.cos(ang), base.y + r1 * Math.sin(ang));
       }
       ctx.stroke();
       ctx.globalAlpha = 1;
+
+      /* Fade the backdrop radially in-canvas, so the arm drawn afterwards
+         keeps full contrast all the way down to its pedestal. */
+      ctx.globalCompositeOperation = 'destination-in';
+      var cy = base.y - R * 0.45;
+      var fade = ctx.createRadialGradient(base.x, cy, R * 0.2, base.x, cy, Math.max(W, H) * 0.62);
+      fade.addColorStop(0, 'rgba(0,0,0,1)');
+      fade.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
     }
 
+    /* Tapered ribbon through the trail using midpoint quadratic curves:
+       a wide faint glow pass, then a crisp core pass. */
     function drawTrail() {
-      if (trail.length < 2) { return; }
-      ctx.lineCap = 'round';
-      for (var i = 1; i < trail.length; i++) {
-        var f = i / trail.length;
-        ctx.globalAlpha = f * 0.85;
-        ctx.strokeStyle = f > 0.5 ? palette.accent : palette.accent2;
-        ctx.lineWidth = 0.6 + f * 2.2;
-        ctx.beginPath();
-        var p0 = trail[i - 1];
-        var p1 = trail[i];
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(p1.x, p1.y);
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    function joint(x, y, r) {
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = palette.surface;
-      ctx.fill();
-      ctx.stroke();
-    }
-
-    /* Arc from one direction to another, always the short way round. */
-    function angleTick(x, y, from, to, r) {
-      var delta = Math.atan2(Math.sin(to - from), Math.cos(to - from));
-      ctx.save();
-      ctx.globalAlpha = 0.45;
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = palette.accent2;
-      ctx.beginPath();
-      ctx.arc(x, y, r, from, from + delta, delta < 0);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawArm(sol) {
-      var tool = sol.tool;
-
-      /* Sensor cone from the tool tip. */
-      var cone = Math.PI / 9;
-      var range = L3 * 2.6;
-      var grad = ctx.createRadialGradient(tool.x, tool.y, 0, tool.x, tool.y, range);
-      grad.addColorStop(0, palette.accent2);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.save();
-      ctx.globalAlpha = 0.16;
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(tool.x, tool.y);
-      ctx.arc(tool.x, tool.y, range, sol.phi - cone, sol.phi + cone);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 0.35;
-      ctx.strokeStyle = palette.accent2;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 4]);
-      ctx.beginPath();
-      ctx.arc(tool.x, tool.y, range * 0.8, sol.phi - cone, sol.phi + cone);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-
-      /* Base plate. */
-      ctx.strokeStyle = palette.muted;
-      ctx.lineWidth = 1.2;
-      ctx.globalAlpha = 0.6;
-      ctx.beginPath();
-      ctx.moveTo(base.x - 26, base.y + 10);
-      ctx.lineTo(base.x + 26, base.y + 10);
-      ctx.stroke();
-      ctx.beginPath();
-      for (var h = -22; h <= 22; h += 8) {
-        ctx.moveTo(base.x + h, base.y + 10);
-        ctx.lineTo(base.x + h - 6, base.y + 17);
-      }
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-
-      /* Links: soft wide underlay, then a crisp core line. */
-      var pts = [base, sol.elbow, sol.wrist, tool];
+      var n = trail.length;
+      if (n < 3) { return; }
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = palette.text;
-      ctx.globalAlpha = 0.08;
-      ctx.lineWidth = 12;
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (var i = 1; i < pts.length; i++) { ctx.lineTo(pts[i].x, pts[i].y); }
-      ctx.stroke();
-
-      ctx.globalAlpha = 0.7;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (var j = 1; j < pts.length; j++) { ctx.lineTo(pts[j].x, pts[j].y); }
-      ctx.stroke();
+      for (var pass = 0; pass < 2; pass++) {
+        for (var i = 1; i < n - 1; i++) {
+          var f = i / n;
+          var p0 = trail[i - 1], p1 = trail[i], p2 = trail[i + 1];
+          ctx.strokeStyle = f > 0.55 ? palette.accent : palette.accent2;
+          if (pass === 0) {
+            ctx.globalAlpha = f * 0.12;
+            ctx.lineWidth = 2 + f * 9;
+          } else {
+            ctx.globalAlpha = f * 0.9;
+            ctx.lineWidth = 0.5 + f * 2.2;
+          }
+          ctx.beginPath();
+          ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+          ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+          ctx.stroke();
+        }
+      }
       ctx.globalAlpha = 1;
+    }
 
-      /* Joint angle ticks. */
-      angleTick(base.x, base.y, -Math.PI / 2, sol.q1, 18);
-      var link1 = Math.atan2(sol.elbow.y - base.y, sol.elbow.x - base.x);
-      var link2 = Math.atan2(sol.wrist.y - sol.elbow.y, sol.wrist.x - sol.elbow.x);
-      angleTick(sol.elbow.x, sol.elbow.y, link1, link2, 14);
+    /* Rounded, tapered link housing between two joints. */
+    function linkCasing(a, b, ra, rb) {
+      var ang = Math.atan2(b.y - a.y, b.x - a.x);
+      var nx = -Math.sin(ang), ny = Math.cos(ang);
+      ctx.beginPath();
+      ctx.moveTo(a.x + nx * ra, a.y + ny * ra);
+      ctx.lineTo(b.x + nx * rb, b.y + ny * rb);
+      ctx.arc(b.x, b.y, rb, ang + Math.PI / 2, ang - Math.PI / 2, true);
+      ctx.lineTo(a.x - nx * ra, a.y - ny * ra);
+      ctx.arc(a.x, a.y, ra, ang - Math.PI / 2, ang + Math.PI / 2, true);
+      ctx.closePath();
 
-      /* Joints. */
+      ctx.globalAlpha = 0.07;
+      ctx.fillStyle = palette.text;
+      ctx.fill();
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 1.2;
       ctx.strokeStyle = palette.text;
-      ctx.lineWidth = 1.5;
-      joint(base.x, base.y, 7);
-      joint(sol.elbow.x, sol.elbow.y, 5.5);
-      joint(sol.wrist.x, sol.wrist.y, 4.5);
+      ctx.stroke();
 
-      /* End effector with a soft glow. */
-      ctx.save();
-      ctx.shadowColor = palette.accent;
-      ctx.shadowBlur = 14;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(a.x + Math.cos(ang) * ra * 1.4, a.y + Math.sin(ang) * ra * 1.4);
+      ctx.lineTo(b.x - Math.cos(ang) * rb * 1.4, b.y - Math.sin(ang) * rb * 1.4);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+
+    /* Concentric servo joint: housing, bearing, rotation tick, accent dot. */
+    function servo(p, r, angle) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = palette.surface;
+      ctx.fill();
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = palette.text;
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.4;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r * 0.58, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = palette.accent2;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(p.x + Math.cos(angle) * r * 0.58, p.y + Math.sin(angle) * r * 0.58);
+      ctx.lineTo(p.x + Math.cos(angle) * r * 0.95, p.y + Math.sin(angle) * r * 0.95);
+      ctx.stroke();
+
+      ctx.globalAlpha = 1;
       ctx.fillStyle = palette.accent;
       ctx.beginPath();
-      ctx.arc(tool.x, tool.y, 3.6, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, Math.max(1.6, r * 0.18), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function pedestal() {
+      var w = Math.max(28, R * 0.09);
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = palette.text;
+      ctx.beginPath();
+      ctx.moveTo(base.x - w * 0.6, base.y - 4);
+      ctx.lineTo(base.x + w * 0.6, base.y - 4);
+      ctx.lineTo(base.x + w, base.y + 12);
+      ctx.lineTo(base.x - w, base.y + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = palette.text;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(base.x - w * 1.6, base.y + 12);
+      ctx.lineTo(base.x + w * 1.6, base.y + 12);
+      for (var h = -w * 1.5; h <= w * 1.5; h += 8) {
+        ctx.moveTo(base.x + h, base.y + 12);
+        ctx.lineTo(base.x + h - 6, base.y + 19);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    /* Parallel-jaw gripper at the wrist, pointing along a3. */
+    function gripper(wrist, a3) {
+      var ux = Math.cos(a3), uy = Math.sin(a3);
+      var vx = -uy, vy = ux;
+      var palmD = L3 * 0.42;
+      var span = Math.max(14, R * 0.05);
+      var finger = L3 * 0.6;
+      var gap = 2 + (span - 4) * grip.a;
+      var pc = { x: wrist.x + ux * palmD, y: wrist.y + uy * palmD };
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = palette.text;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(wrist.x, wrist.y);
+      ctx.lineTo(pc.x, pc.y);
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.8;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(pc.x + vx * (span + 3), pc.y + vy * (span + 3));
+      ctx.lineTo(pc.x - vx * (span + 3), pc.y - vy * (span + 3));
+      ctx.stroke();
+
+      [1, -1].forEach(function (side) {
+        var bx = pc.x + vx * gap * side, by = pc.y + vy * gap * side;
+        var tx = bx + ux * finger, ty = by + uy * finger;
+
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = palette.text;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(tx, ty);
+        ctx.lineTo(tx - vx * 4 * side, ty - vy * 4 * side);
+        ctx.stroke();
+
+        var pad = side > 0 ? palette.accent : palette.accent2;
+        var px0 = bx + ux * finger * 0.45 - vx * 2 * side;
+        var py0 = by + uy * finger * 0.45 - vy * 2 * side;
+        ctx.save();
+        ctx.shadowColor = pad;
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = pad;
+        ctx.globalAlpha = 0.95;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(px0, py0);
+        ctx.lineTo(px0 + ux * finger * 0.4, py0 + uy * finger * 0.4);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      /* Sensor cone out of the jaws. */
+      var tx0 = pc.x + ux * finger, ty0 = pc.y + uy * finger;
+      var cone = Math.PI / 10;
+      var range = L3 * 1.8;
+      var g = ctx.createRadialGradient(tx0, ty0, 0, tx0, ty0, range);
+      g.addColorStop(0, palette.accent2);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(tx0, ty0);
+      ctx.arc(tx0, ty0, range, a3 - cone, a3 + cone);
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
+      ctx.globalAlpha = 1;
+    }
 
-      /* Target reticle. */
+    function drawRipples(now) {
+      for (var i = ripples.length - 1; i >= 0; i--) {
+        var r = ripples[i];
+        var k = (now - r.t) / 750;
+        if (k >= 1) { ripples.splice(i, 1); continue; }
+        for (var ring = 0; ring < 2; ring++) {
+          var kk = clamp(k - ring * 0.18, 0, 1);
+          if (kk <= 0) { continue; }
+          ctx.globalAlpha = (1 - kk) * 0.7;
+          ctx.strokeStyle = ring ? palette.accent2 : palette.accent;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 6 + kk * 34, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawReticle() {
       ctx.save();
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = pointer ? 0.55 : 0.3;
       ctx.strokeStyle = palette.accent;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(goal.x, goal.y, 7, 0, Math.PI * 2);
-      ctx.moveTo(goal.x - 12, goal.y); ctx.lineTo(goal.x - 4, goal.y);
-      ctx.moveTo(goal.x + 4, goal.y); ctx.lineTo(goal.x + 12, goal.y);
-      ctx.moveTo(goal.x, goal.y - 12); ctx.lineTo(goal.x, goal.y - 4);
-      ctx.moveTo(goal.x, goal.y + 4); ctx.lineTo(goal.x, goal.y + 12);
+      ctx.moveTo(goal.x - 13, goal.y); ctx.lineTo(goal.x - 4, goal.y);
+      ctx.moveTo(goal.x + 4, goal.y); ctx.lineTo(goal.x + 13, goal.y);
+      ctx.moveTo(goal.x, goal.y - 13); ctx.lineTo(goal.x, goal.y - 4);
+      ctx.moveTo(goal.x, goal.y + 4); ctx.lineTo(goal.x, goal.y + 13);
       ctx.stroke();
       ctx.restore();
     }
 
-    function render() {
+    /* Screen angles are y-down; report them maths-style (CCW positive). */
+    function deg(a) {
+      var d = -a * 180 / Math.PI;
+      return (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '°';
+    }
+
+    function drawTelemetry(now) {
+      if (!telemetry || now - telemetryAt > 66) {
+        telemetryAt = now;
+        telemetry = 'q₁ ' + deg(J[0].a) + '  ·  q₂ ' + deg(J[1].a) +
+          '  ·  q₃ ' + deg(J[2].a) + '  ·  GRIP ' + Math.round(grip.a * 100) + '%';
+      }
+      ctx.save();
+      ctx.globalAlpha = 0.48;
+      ctx.fillStyle = palette.muted;
+      ctx.font = '500 ' + (narrow ? 10 : 11) + 'px ' + monoFont;
+      ctx.textAlign = 'left';
+      var pw = Math.max(28, R * 0.09);
+      ctx.fillText(telemetry, narrow ? 16 : base.x + pw * 1.6 + 16, narrow ? H - 12 : base.y + 10);
+      ctx.restore();
+    }
+
+    function render(now) {
       ctx.clearRect(0, 0, W, H);
-      drawGrid();
+      drawBackdrop();
       drawTrail();
-      drawArm(solve(target.x, target.y));
+
+      var s = fk();
+      var rBase = Math.max(9, R * 0.03);
+      var rElbow = rBase * 0.8;
+      var rWrist = rBase * 0.62;
+
+      pedestal();
+      linkCasing(base, s.elbow, rBase * 0.95, rElbow * 0.9);
+      linkCasing(s.elbow, s.wrist, rElbow * 0.85, rWrist * 0.9);
+      gripper(s.wrist, s.a3);
+      servo(base, rBase, s.a1);
+      servo(s.elbow, rElbow, s.a2);
+      servo(s.wrist, rWrist, s.a3);
+
+      drawReticle();
+      drawRipples(now);
+      drawTelemetry(now);
+    }
+
+    function jawTip() {
+      var s = fk();
+      var d = L3 * 1.02;
+      return { x: s.wrist.x + Math.cos(s.a3) * d, y: s.wrist.y + Math.sin(s.a3) * d };
     }
 
     function frame(now) {
       if (!running) { return; }
       var dt = Math.min(0.033, (now - (last || now)) / 1000);
       last = now;
-      step(dt);
-      var tip = solve(target.x, target.y).tool;
-      trail.push({ x: tip.x, y: tip.y });
+      step(dt, now);
+      trail.push(jawTip());
       if (trail.length > TRAIL_MAX) { trail.shift(); }
-      render();
+      render(now);
       rafId = requestAnimationFrame(frame);
     }
 
@@ -407,32 +637,36 @@
       cancelAnimationFrame(rafId);
     }
 
-    /* Reduced motion: one still frame with a pre-traced patrol path. */
+    /* Reduced motion: one composed still with a pre-traced patrol path. */
     function renderStill() {
       trail = [];
       for (var i = 0; i < TRAIL_MAX; i++) {
-        patrol(i * 0.06 + 1.2);
-        trail.push({ x: goal.x, y: goal.y });
+        patrol(i * 0.05 + 1.4);
+        trail.push(project(goal));
       }
       target.x = goal.x;
       target.y = goal.y;
-      render();
+      aim.x = goal.x;
+      aim.y = goal.y - 40;
+      settle();
+      render(0);
+    }
+
+    function redraw() {
+      if (reduceMotion) { renderStill(); } else if (!running) { render(performance.now()); }
     }
 
     layout();
 
     if ('ResizeObserver' in window) {
-      new ResizeObserver(function () {
-        layout();
-        if (!running) { reduceMotion ? renderStill() : render(); }
-      }).observe(canvas);
+      new ResizeObserver(function () { layout(); redraw(); }).observe(canvas);
     } else {
-      window.addEventListener('resize', function () { layout(); render(); });
+      window.addEventListener('resize', function () { layout(); redraw(); });
     }
 
     onThemeChange(function () {
       palette = readPalette();
-      if (!running) { reduceMotion ? renderStill() : render(); }
+      redraw();
     });
 
     if (reduceMotion) {
@@ -440,12 +674,24 @@
       return;
     }
 
+    function local(e) {
+      var rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
     stage.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch') { return; }
-      var rect = canvas.getBoundingClientRect();
-      pointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      pointer = local(e);
     });
     stage.addEventListener('pointerleave', function () { pointer = null; });
+    stage.addEventListener('pointerdown', function (e) {
+      var p = local(e);
+      var now = performance.now();
+      if (e.pointerType !== 'touch') { pointer = p; }
+      pinchUntil = now + 380;
+      ripples.push({ x: p.x, y: p.y, t: now });
+      if (!running) { render(now); }
+    });
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
@@ -458,7 +704,7 @@
       if (document.hidden) { stop(); } else { start(); }
     });
 
-    render();
+    render(performance.now());
     start();
   }
 
@@ -576,9 +822,65 @@
     update();
   }
 
+  /* ------------------------------------------------------------------ */
+  /* 5. Copy-code buttons on highlighted blocks                          */
+  /* ------------------------------------------------------------------ */
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy') ? resolve() : reject(); }
+      catch (err) { reject(err); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  function initCodeCopy() {
+    var blocks = document.querySelectorAll('.page__content div.highlighter-rouge, .page__content figure.highlight, .page__content pre');
+    Array.prototype.forEach.call(blocks, function (block) {
+      /* A bare <pre> inside a highlighter block is handled by its wrapper. */
+      if (block.tagName === 'PRE' && block.closest('div.highlighter-rouge, figure.highlight')) { return; }
+      if (block.querySelector('.code-copy')) { return; }
+      var pre = block.tagName === 'PRE' ? block : block.querySelector('pre');
+      if (!pre) { return; }
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy code to clipboard');
+      btn.addEventListener('click', function () {
+        var code = pre.querySelector('code') || pre;
+        copyText(code.innerText.replace(/\n$/, '')).then(function () {
+          btn.textContent = 'Copied';
+          btn.classList.add('is-copied');
+          setTimeout(function () {
+            btn.textContent = 'Copy';
+            btn.classList.remove('is-copied');
+          }, 1600);
+        }, function () {
+          btn.textContent = 'Press \u2318C';
+        });
+      });
+
+      block.classList.add('has-copy');
+      block.appendChild(btn);
+    });
+  }
+
   function init() {
     root.classList.add('kinetic-ready');
     initHeroCanvas();
+    initCodeCopy();
     initSpotlight();
     initReveal();
     initDrawer();

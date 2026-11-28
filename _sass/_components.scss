@@ -610,8 +610,10 @@
   height: calc(100% + 5rem);
   transform: translateX(-50%);
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(ellipse 75% 80% at 60% 55%, black 40%, transparent 80%);
-          mask-image: radial-gradient(ellipse 75% 80% at 60% 55%, black 40%, transparent 80%);
+  /* Fade in under the floating nav and out at the bottom edge only; the
+     grid's radial falloff is done inside the canvas so the arm stays crisp. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 6rem, black calc(100% - 1.5rem), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, black 6rem, black calc(100% - 1.5rem), transparent 100%);
 }
 
 .hero-stage__glow {
@@ -1072,12 +1074,466 @@ circle.pillar-card__icon-accent {
   .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Cards pick up the same spotlight. The stretched title link is absolute
-   against .card, so the card's children stay unpositioned here. */
+/* Card v2: spotlight sheen, spotlight border, media badge, nudge arrow.
+   The stretched title link is absolute against .card, so .card__body stays
+   unpositioned; the sheen and ring sit above everything with
+   pointer-events: none. */
 .card {
   @include spotlight;
 
   &::before { z-index: 2; }
+
+  /* Border ring that brightens under the cursor: a radial gradient masked
+     down to the 1px border box. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--accent), transparent 70%);
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0);
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+  }
+
+  &:hover::after { opacity: 0.55; }
+}
+
+.card__media {
+  position: relative;
+
+  img { filter: brightness(var(--media-dim)); }
+
+  /* Hairline inset frame so bright-white figures read as framed plates. */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px var(--border), inset 0 -24px 32px -28px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.card__media--blank span {
+  position: relative;
+}
+
+.card__badge {
+  position: absolute;
+  z-index: 1;
+  top: 0.65rem;
+  left: 0.65rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px) saturate(1.6);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.3;
+  box-shadow: var(--shadow-sm);
+}
+
+.card__arrow {
+  display: inline-block;
+  margin-left: 0.35em;
+  color: var(--text-faint);
+  font-weight: 500;
+  transition: transform 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.card:hover .card__arrow,
+.card:focus-within .card__arrow {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+.card:hover .card__title a[target="_blank"] .card__arrow,
+.card:focus-within .card__title a[target="_blank"] .card__arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ⌘K command palette --------------------------------------------------------- */
+
+.cmdk {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 8rem) 1rem 1rem;
+
+  &[hidden] { display: none; }
+}
+
+.cmdk__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.16s var(--ease);
+}
+
+.cmdk__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: min(70vh, 560px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+  backdrop-filter: blur(22px) saturate(1.8);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: var(--shadow-lg), 0 0 0 1px var(--glass-border);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+}
+
+.cmdk.is-open {
+  .cmdk__backdrop { opacity: 1; }
+  .cmdk__panel { opacity: 1; transform: none; }
+}
+
+html.cmdk-open { overflow: hidden; }
+
+.cmdk__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-faint);
+
+  svg { flex: 0 0 auto; width: 1.1rem; height: 1.1rem; }
+}
+
+.cmdk__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.02rem;
+
+  &::placeholder { color: var(--text-faint); }
+  &:focus { box-shadow: none; outline: 0; }
+}
+
+.cmdk kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.cmdk__list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.4rem;
+}
+
+.cmdk__group + .cmdk__group { margin-top: 0.35rem; }
+
+.cmdk__group-label {
+  padding: 0.55rem 0.7rem 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.cmdk__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  cursor: pointer;
+
+  &.is-active {
+    background: var(--surface-sunken);
+    color: var(--text);
+    box-shadow: inset 2px 0 0 var(--accent);
+
+    .cmdk__hint { opacity: 1; }
+    .cmdk__icon { color: var(--accent); }
+  }
+}
+
+.cmdk__icon {
+  flex: 0 0 auto;
+  width: 1.05rem;
+  height: 1.05rem;
+  color: var(--text-faint);
+}
+
+.cmdk__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cmdk__title {
+  color: var(--text);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  mark {
+    padding: 0;
+    background: transparent;
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+.cmdk__sub {
+  margin-top: 0.1rem;
+  color: var(--text-faint);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cmdk__hint {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  opacity: 0;
+}
+
+.cmdk__empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  color: var(--text-faint);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.cmdk__footer {
+  display: flex;
+  gap: var(--space-4);
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-faint);
+  font-size: 0.72rem;
+
+  span { display: inline-flex; align-items: center; gap: 0.3rem; }
+}
+
+@media (max-width: 37.5em) {
+  .cmdk { padding-top: 4.5rem; }
+  .cmdk__footer { display: none; }
+}
+
+/* Copy-code button (injected by kinetic.js) ---------------------------------- */
+
+.page__content .has-copy {
+  position: relative;
+}
+
+.code-copy {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 1;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  &.is-copied {
+    opacity: 1;
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.has-copy:hover .code-copy,
+.code-copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .code-copy { opacity: 1; }
+}
+
+/* Post footer: tags + previous/next ------------------------------------------ */
+
+/* The theme floats .page__content (Susy full()), so anything after it has to
+   clear or it flows up beside the article. */
+.post-tags,
+.post-pager {
+  clear: both;
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.post-tags__label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.post-pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.post-pager a.post-pager__link,
+.post-pager a.post-pager__link:visited {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+
+  &:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+
+    .post-pager__dir { color: var(--accent); }
+  }
+}
+
+.post-pager__link--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.post-pager__dir {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  transition: color 0.2s var(--ease);
+}
+
+.post-pager__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (max-width: 37.5em) {
+  .post-pager { grid-template-columns: 1fr; }
+  .post-pager__link--next { grid-column: auto; }
+  .post-pager__spacer { display: none; }
+}
+
+/* Page header eyebrow: "~ / projects /" ------------------------------------- */
+
+.page__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.02em;
+  color: var(--text-faint);
+
+  a,
+  a:visited {
+    color: var(--text-muted);
+    text-decoration: none;
+
+    &:hover { color: var(--accent); }
+  }
+}
+
+.page__eyebrow-sep { opacity: 0.5; }
+
+.archive__header {
+  position: relative;
+  padding-top: var(--space-5);
+  margin-bottom: var(--space-2);
+
+  .page__title { margin-top: 0; }
+
+  /* Short accent rule under the title, echoing the hero gradient. */
+  &::after {
+    content: "";
+    display: block;
+    width: 3rem;
+    height: 2px;
+    margin-top: var(--space-4);
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+}
+
+.page > .page__inner-wrap > header {
+  padding-top: var(--space-4);
 }
 
 /* Site nav: floating glass pill ---------------------------------------------- */
@@ -1620,19 +2076,6 @@ circle.pillar-card__icon-accent {
   overflow-x: auto;
   overflow-y: hidden;
   padding: var(--space-2) 0;
-}
-
-/* Writing preview cards --------------------------------------------------- */
-
-.card__source {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
 }
 
 /* Document embed (CV) ----------------------------------------------------- */

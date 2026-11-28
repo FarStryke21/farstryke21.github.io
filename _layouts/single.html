@@ -26,6 +26,7 @@ layout: default
     <div class="page__inner-wrap">
       {% unless page.header.overlay_color or page.header.overlay_image %}
         <header>
+          {% include page-eyebrow.html %}
           {% if page.title %}<h1 class="page__title" itemprop="headline">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</h1>{% endif %}
           {% comment %}
             Blog posts get one quiet mono line: date · reading time. Other
@@ -71,12 +72,18 @@ layout: default
         {% if page.link %}<div><a href="{{ page.link }}" class="btn">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
       </section>
 
-      <footer class="page__meta">
-        {% if site.data.ui-text[site.locale].meta_label %}
-          <h4 class="page__meta-title">{{ site.data.ui-text[site.locale].meta_label }}</h4>
-        {% endif %}
-        {% include page__taxonomy.html %}
-      </footer>
+      {% comment %}
+        Tags as plain pills. The theme's taxonomy include links to /tags/,
+        which this site does not build, so every tag link was a 404.
+      {% endcomment %}
+      {% if page.tags.size > 0 %}
+        <footer class="post-tags">
+          <span class="post-tags__label">Tagged</span>
+          <ul class="tag-row">
+            {% for tag in page.tags %}<li class="tag">{{ tag }}</li>{% endfor %}
+          </ul>
+        </footer>
+      {% endif %}
 
       {% if page.share %}{% include social-share.html %}{% endif %}
 

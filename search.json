@@ -1,0 +1,34 @@
+---
+layout: null
+sitemap: false
+permalink: /search.json
+---
+{%- comment -%}
+  Index for the ⌘K command palette (assets/js/palette.js). layout: null is
+  required: the pages default would otherwise wrap this JSON in HTML.
+  Each object is captured with a trailing record separator, then joined
+  with commas, so the array never ends in a stray comma.
+{%- endcomment -%}
+{%- capture rows -%}
+  {%- assign pages = "Home|/|Homepage — about, news and selected work;Research|/research/|Research threads and publications;Projects|/projects/|All projects, filterable by topic;Writing|/writing/|Technical blog and articles published elsewhere;News|/news/|Every news item;Coursework|/coursework/|Graduate coursework at CMU;Formula Student|/formula_student/|DJS Racing — chassis, composites and business plan;CV|/resume/|Curriculum vitae and PDF download" | split: ";" -%}
+  {%- for row in pages -%}
+    {%- assign f = row | split: "|" -%}
+    {"category":"Pages","title":{{ f[0] | jsonify }},"url":{{ f[1] | relative_url | jsonify }},"excerpt":{{ f[2] | jsonify }}}@@SEP@@
+  {%- endfor -%}
+  {%- assign research = site.research | sort: "order" -%}
+  {%- for r in research -%}
+    {"category":"Research","title":{{ r.title | jsonify }},"url":{{ r.url | relative_url | jsonify }},"excerpt":{{ r.excerpt | strip_html | strip_newlines | strip | truncate: 180 | jsonify }}}@@SEP@@
+  {%- endfor -%}
+  {%- assign projects = site.projects | sort: "order" -%}
+  {%- for p in projects -%}
+    {"category":"Projects","title":{{ p.title | jsonify }},"url":{{ p.url | relative_url | jsonify }},"excerpt":{{ p.excerpt | strip_html | strip_newlines | strip | truncate: 180 | jsonify }},"tags":{{ p.tags | default: "" | jsonify }}}@@SEP@@
+  {%- endfor -%}
+  {%- for post in site.posts -%}
+    {"category":"Blog","title":{{ post.title | jsonify }},"url":{{ post.url | relative_url | jsonify }},"excerpt":{{ post.excerpt | strip_html | strip_newlines | strip | truncate: 180 | jsonify }},"tags":{{ post.tags | jsonify }}}@@SEP@@
+  {%- endfor -%}
+  {%- for a in site.data.articles -%}
+    {"category":"Writing","title":{{ a.title | jsonify }},"url":{{ a.url | jsonify }},"excerpt":{{ a.excerpt | strip_html | strip_newlines | strip | truncate: 180 | jsonify }},"source":{{ a.source | jsonify }},"external":true}@@SEP@@
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign list = rows | strip | split: "@@SEP@@" -%}
+[{{ list | join: "," }}]

@@ -39,6 +39,9 @@ that anything is wrong.
 | `_sass/_components.scss` | Every reusable component |
 | `_includes/entry-cards.html` | Card grid for projects/research |
 | `_includes/news-list.html`, `article-cards.html` | News and writing renderers |
+| `_includes/masthead.html` | Floating pill nav + mobile drawer |
+| `assets/js/kinetic.js`, `palette.js` | Motion layer and ⌘K palette (see Rules) |
+| `search.json` | Palette index (Liquid → JSON) |
 
 Talks, teaching, publications and portfolio are **shelved** — the collection
 definitions are commented out in `_config.yml`. Re-enable by uncommenting and
@@ -63,6 +66,16 @@ and for `:root[data-theme="dark"]`. The nav toggle (`#theme-toggle`, handler in
 `localStorage`; a small script in `_includes/head/custom.html` re-applies it
 before first paint. A new theme-dependent token goes in both `:root` and the
 mixin.
+
+**Scripts.** `assets/js/kinetic.js` is the motion layer: hero arm canvas
+(IK + per-joint springs, gripper, telemetry), cursor spotlight on
+`[data-spotlight]` and `.card`, `[data-reveal]` scroll reveal (optional
+`data-reveal-delay` ms), mobile drawer, scroll progress, and copy buttons on
+code blocks. `assets/js/palette.js` is the ⌘K palette
+(`_includes/command-palette.html`); its index is `search.json`, a Liquid
+template at the repo root — new collections or pages that should be
+searchable get added there. Keep it `layout: null`, or the pages default
+wraps the JSON in HTML. Validate with `python3 -m json.tool _site/search.json`.
 
 **Inline JS: no `//` comments.** `default.html` uses the `compress` layout,
 which joins lines — a `//` comment swallows everything after it. Use

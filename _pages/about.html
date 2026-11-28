@@ -139,7 +139,7 @@ redirect_from:
     <h2 class="section__title">Selected Research</h2>
     <a class="section__link" href="{{ base_path }}/research/">All research &rarr;</a>
   </div>
-  {% include entry-cards.html items=featured_research %}
+  {% include entry-cards.html items=featured_research reveal=true %}
 </section>
 {% endif %}
 
@@ -150,7 +150,7 @@ redirect_from:
     <h2 class="section__title">Selected Projects</h2>
     <a class="section__link" href="{{ base_path }}/projects/">All projects &rarr;</a>
   </div>
-  {% include entry-cards.html items=featured_projects tags=true %}
+  {% include entry-cards.html items=featured_projects tags=true reveal=true %}
 </section>
 {% endif %}
 
@@ -164,7 +164,7 @@ redirect_from:
   {% if site.posts.size > 0 %}
     {% include post-list.html limit=3 %}
   {% endif %}
-  {% include article-cards.html limit=3 %}
+  {% include article-cards.html limit=3 reveal=true %}
 </section>
 {% endif %}
 

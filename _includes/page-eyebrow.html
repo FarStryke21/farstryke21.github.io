@@ -1,0 +1,21 @@
+{% comment %}
+  Small mono path above a page title: "~ / projects" on an index page,
+  "~ / projects /" (linked) on a detail page. Gives every page the same
+  quiet header line as the homepage status pill.
+{% endcomment %}
+{% assign section = nil %}
+{% if page.collection == 'posts' %}
+  {% assign section = 'writing' %}{% assign section_url = '/writing/' %}
+{% elsif page.collection and page.collection != 'pages' %}
+  {% assign section = page.collection %}{% assign section_url = '/' | append: page.collection | append: '/' %}
+{% endif %}
+<p class="page__eyebrow">
+  <a href="{{ '/' | relative_url }}">~</a>
+  <span class="page__eyebrow-sep">/</span>
+  {% if section %}
+    <a href="{{ section_url | relative_url }}">{{ section }}</a>
+    <span class="page__eyebrow-sep">/</span>
+  {% else %}
+    <span>{{ page.title | downcase }}</span>
+  {% endif %}
+</p>

@@ -4,28 +4,29 @@
     include.items    — the collection entries to render
     include.tags     — "true" to show each entry's tags in the card footer
     include.filter   — "true" to emit data-tags for the JS filter on /projects/
+    include.reveal   — "true" to stagger cards in on scroll (homepage)
 {% endcomment %}
 
 <div class="card-grid">
   {% for entry in include.items %}
+    {% assign stagger = forloop.index0 | modulo: 3 | times: 70 %}
     <article class="card"
-      {% if include.filter %}data-tags="{{ entry.tags | join: '|' }}"{% endif %}>
-      {% if entry.image %}
-        <div class="card__media">
+      {% if include.filter %}data-tags="{{ entry.tags | join: '|' }}"{% endif %}
+      {% if include.reveal %}data-reveal data-reveal-delay="{{ stagger }}"{% endif %}>
+      <div class="card__media{% unless entry.image %} card__media--blank{% endunless %}">
+        {% if entry.image %}
           <img src="{{ entry.image | relative_url }}" alt="" loading="lazy">
-        </div>
-      {% else %}
-        <div class="card__media card__media--blank" aria-hidden="true">
-          {{ entry.title | slice: 0, 1 }}
-        </div>
-      {% endif %}
+        {% else %}
+          <span aria-hidden="true">{{ entry.title | slice: 0, 1 }}</span>
+        {% endif %}
+        {% if entry.external %}
+          <span class="card__badge">External</span>
+        {% endif %}
+      </div>
       <div class="card__body">
         <h3 class="card__title">
-          <a href="{{ entry.url | relative_url }}">{{ entry.title }}</a>
+          <a href="{{ entry.url | relative_url }}">{{ entry.title }}<span class="card__arrow" aria-hidden="true">{% if entry.external %}&#8599;{% else %}&rarr;{% endif %}</span></a>
         </h3>
-        {% if entry.external %}
-          <span class="card__source">External project</span>
-        {% endif %}
         {% if entry.excerpt %}
           <p class="card__excerpt">{{ entry.excerpt | strip_html | strip | truncate: 160 }}</p>
         {% endif %}
