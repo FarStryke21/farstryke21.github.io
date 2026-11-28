@@ -10,10 +10,14 @@ redirect_from:
 {% include base_path %}
 
 <p class="lede">
-  My work at CERLAB centres on robotic inspection: deciding where a sensor
-  should go, understanding what it sees, and judging whether the result is good
-  enough to act on. Below are the threads I have worked on, ongoing and past.
+  My PhD work at CMU is in robot learning and embodied intelligence: getting
+  robots to turn what they sense into reliable action on real hardware. It
+  grows out of earlier CERLAB threads in 3D perception, coverage planning, and
+  robotic inspection &mdash; deciding where a sensor should go, understanding
+  what it sees, and judging whether the result is good enough to act on.
 </p>
+
+{% include publications-list.html %}
 
 {% assign research = site.research | sort: "order" %}
 {% include entry-cards.html items=research %}

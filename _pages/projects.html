@@ -15,11 +15,24 @@ author_profile: false
 {% assign projects = site.projects | sort: "order" %}
 {% assign all_tags = projects | map: "tags" | join: "," | split: "," | uniq | sort %}
 
+{% comment %}
+  Order chips by project count, most common first, alphabetical on ties.
+  Each key is "<999 - count>|<tag>", so a plain string sort does the work.
+{% endcomment %}
+{% assign tag_keys = "" %}
+{% for tag in all_tags %}
+  {% assign tagged = projects | where_exp: "p", "p.tags contains tag" %}
+  {% assign inverse = 999 | minus: tagged.size %}
+  {% assign tag_keys = tag_keys | append: inverse | append: "|" | append: tag | append: ";;" %}
+{% endfor %}
+{% assign tag_keys = tag_keys | split: ";;" | sort %}
+
 <div class="chip-row" role="group" aria-label="Filter projects by topic">
   <button type="button" class="chip" data-filter="all" aria-pressed="true">
     All <span class="chip__count">{{ projects.size }}</span>
   </button>
-  {% for tag in all_tags %}
+  {% for key in tag_keys %}
+    {% assign tag = key | split: "|" | last %}
     {% assign tagged = projects | where_exp: "p", "p.tags contains tag" %}
     <button type="button" class="chip" data-filter="{{ tag }}" aria-pressed="false">
       {{ tag }} <span class="chip__count">{{ tagged.size }}</span>

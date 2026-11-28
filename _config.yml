@@ -214,9 +214,9 @@ defaults:
       layout: single
       author_profile: false
       read_time: true
-      comments: true
-      share: true
-      related: true
+      comments: false
+      share: false
+      related: false
   # _pages
   - scope:
       path: ""
@@ -231,7 +231,7 @@ defaults:
     values:
       layout: single
       author_profile: false
-      share: true
+      share: false
       comment: true
   # _research
   - scope:
@@ -240,7 +240,7 @@ defaults:
     values:
       layout: single
       author_profile: false
-      share: true
+      share: false
       comment: true
 
 # Sass/SCSS
@@ -250,7 +250,7 @@ sass:
 
 
 # Outputting
-permalink: /:categories/:title/
+permalink: /writing/:title/
 # paginate: 5 # amount of posts to show
 # paginate_path: /page:num/
 timezone: America/Los_Angeles # http://en.wikipedia.org/wiki/List_of_tz_database_time_zones

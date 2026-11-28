@@ -13,7 +13,7 @@ redirect_from:
 
 <header class="hero">
   <div class="hero__text">
-    <p class="hero__eyebrow">PhD Researcher · Robot Learning &amp; Embodied Intelligence · CMU</p>
+    <p class="hero__eyebrow">PhD Researcher · CMU · Robot Learning &amp; Embodied AI</p>
     <h1 class="hero__name">Aman Chulawala</h1>
     <p class="hero__pitch">
       I am a PhD researcher at Carnegie Mellon working on robot learning and
@@ -57,7 +57,7 @@ redirect_from:
       <b>Computational Engineering and Robotics Lab</b> (CERLAB) advised by
       <b>Kenji Shimada</b>. My research is in robot learning and embodied
       intelligence: how a robot should turn what it senses into what it does,
-      and how to make learned behaviour hold up on real hardware rather than
+      and how to make learned behavior hold up on real hardware rather than
       only in simulation.
     </p>
     <p>
@@ -107,12 +107,15 @@ redirect_from:
 {% endif %}
 
 {% assign article_count = site.data.articles | size %}
-{% if article_count > 0 %}
+{% if site.posts.size > 0 or article_count > 0 %}
 <section class="section" id="writing">
   <div class="section__head">
     <h2 class="section__title">Writing</h2>
     <a class="section__link" href="{{ base_path }}/writing/">All writing &rarr;</a>
   </div>
+  {% if site.posts.size > 0 %}
+    {% include post-list.html limit=3 %}
+  {% endif %}
   {% include article-cards.html limit=3 %}
 </section>
 {% endif %}

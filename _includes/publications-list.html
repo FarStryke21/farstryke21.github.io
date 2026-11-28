@@ -1,0 +1,30 @@
+{% comment %}
+  Publications from _data/publications.yml. Renders nothing while the list
+  is empty.
+{% endcomment %}
+
+{% assign pubs = site.data.publications | sort: "year" | reverse %}
+{% if pubs.size > 0 %}
+<section class="section" id="publications">
+  <div class="section__head">
+    <h2 class="section__title">Publications</h2>
+  </div>
+  <ul class="pub-list">
+    {% for pub in pubs %}
+      <li class="pub">
+        <p class="pub__title">{{ pub.title }}</p>
+        <p class="pub__authors">{{ pub.authors }}</p>
+        <p class="pub__venue">{{ pub.venue }}{% if pub.year %}, {{ pub.year }}{% endif %}</p>
+        {% if pub.highlight or pub.pdf or pub.code or pub.project %}
+          <div class="pub__links">
+            {% if pub.highlight %}<span class="tag tag--accent">{{ pub.highlight }}</span>{% endif %}
+            {% if pub.pdf %}<a class="pub__link" href="{{ pub.pdf | relative_url }}">PDF</a>{% endif %}
+            {% if pub.code %}<a class="pub__link" href="{{ pub.code }}">Code</a>{% endif %}
+            {% if pub.project %}<a class="pub__link" href="{{ pub.project | relative_url }}">Project</a>{% endif %}
+          </div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

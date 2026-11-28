@@ -1,0 +1,24 @@
+# Publications, newest first. Rendered on /research/ by
+# _includes/publications-list.html, which hides itself while this list is
+# empty — so nothing shows until a real entry is added.
+#
+# Each entry:
+#   title:     required
+#   authors:   required — plain text; wrap your own name in <b>…</b> to bold it
+#   venue:     required — e.g. "IEEE/RSJ IROS"
+#   year:      required
+#   pdf:       optional — URL or /files/<name>.pdf
+#   code:      optional — repository URL
+#   project:   optional — project page URL or /research/<slug>/
+#   highlight: optional — short badge such as "Oral" or "Best Paper"
+#
+# - title: "Paper title"
+#   authors: "<b>Aman Chulawala</b>, Co-Author, Kenji Shimada"
+#   venue: "Conference or Journal"
+#   year: 2026
+#   pdf: https://arxiv.org/abs/xxxx.xxxxx
+#   code: https://github.com/FarStryke21/repo
+#   project: /research/slug/
+#   highlight: Oral
+
+[]

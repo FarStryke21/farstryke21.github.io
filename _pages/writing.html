@@ -8,12 +8,26 @@ author_profile: false
 {% assign article_count = site.data.articles | size %}
 
 <p class="lede">
-  Longer-form pieces on robotics, perception, and the messy business of making
-  research work on real hardware. Published on Substack and Medium.
+  Technical notes, deep dives, and essays on robot learning, embodied
+  intelligence, perception, and building robots that work on real hardware.
 </p>
 
-{% if article_count > 0 %}
-  {% include article-cards.html %}
+{% if site.posts.size > 0 %}
+  <section class="section" id="blog">
+    <div class="section__head">
+      <h2 class="section__title">Technical Blog</h2>
+    </div>
+    {% include post-list.html %}
+  </section>
+
+  {% if article_count > 0 %}
+    <section class="section" id="elsewhere">
+      <div class="section__head">
+        <h2 class="section__title">Published Elsewhere</h2>
+      </div>
+      {% include article-cards.html %}
+    </section>
+  {% endif %}
 {% else %}
-  <p>Nothing here yet — articles will appear as they are published.</p>
+  {% include article-cards.html %}
 {% endif %}

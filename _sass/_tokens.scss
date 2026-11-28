@@ -380,6 +380,51 @@ hr {
   color: var(--text-faint);
 }
 
+/* Footer content shares the 1120px container with #main and the masthead. */
+.page__footer footer {
+  max-width: var(--container);
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-6) clamp(1rem, 3vw, 2rem);
+
+  &::after { content: none; }
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a:hover { text-decoration: none; }
+}
+
+.site-footer__copy {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-faint);
+}
+
 /* The theme hard-codes brand colours on social icons — `.social-icons .fa`
    is #000 and $github-color is #171516, both invisible against a dark
    background. Make every icon inherit its label colour instead, so the

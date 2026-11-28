@@ -53,9 +53,20 @@ globally and made every page look slightly different. Add or extend a component
 in `_sass/_components.scss` instead.
 
 **Colours come from tokens**, never hardcoded hex. `var(--surface)`,
-`var(--text)`, `var(--accent)`, etc. — defined in `_sass/_tokens.scss` with a
-`prefers-color-scheme: dark` block. Hardcoding a colour means it breaks in dark
-mode.
+`var(--text)`, `var(--accent)`, etc. — defined in `_sass/_tokens.scss`.
+Hardcoding a colour means it breaks in dark mode.
+
+**Theme switching.** Dark values live in the `dark-tokens` mixin, applied
+twice: under `prefers-color-scheme: dark` for `:root:not([data-theme="light"])`,
+and for `:root[data-theme="dark"]`. The nav toggle (`#theme-toggle`, handler in
+`_includes/scripts.html`) sets `data-theme` on `<html>` and saves it to
+`localStorage`; a small script in `_includes/head/custom.html` re-applies it
+before first paint. A new theme-dependent token goes in both `:root` and the
+mixin.
+
+**Inline JS: no `//` comments.** `default.html` uses the `compress` layout,
+which joins lines — a `//` comment swallows everything after it. Use
+`/* … */` or HTML comments, and end every statement with a semicolon.
 
 **Watch specificity against the theme.** Minimal Mistakes styles
 `.page__content a`, `.page__content h2/h3`, and `.btn`, all of which outrank a
@@ -90,18 +101,32 @@ filename; it becomes the URL. Add `redirect_from` if renaming an existing entry.
 
 **News** — one entry at the top of `_data/news.yml`. Only month and year display.
 
-**An article** — one entry in `_data/articles.yml` (`title`, `url`, `date`,
-`source`, optional `image`/`excerpt`). `/writing/` and the homepage strip both
-hide themselves when the file is empty.
+**An article published elsewhere** — one entry in `_data/articles.yml`
+(`title`, `url`, `date`, `source`, optional `image`/`excerpt`). Cover images are
+`.jpg` files in `images/writing/` (1200×669 so far). `/writing/` and the
+homepage strip both hide themselves when there are no posts and no articles.
+
+**A blog post** — `_posts/YYYY-MM-DD-slug.md`, served at `/writing/slug/`.
+Start from `_drafts/template-technical-post.md`, which shows the front matter
+(`title`, `date`, `excerpt`, `tags`), `math: true` (loads KaTeX for that page
+only; `$…$`, `$$…$$`, `\(…\)`, `\[…\]`), a `.callout`, code and a figure.
+Preview drafts with `bundle exec jekyll build --drafts …`, then rebuild without
+it. Posts appear under "Technical Blog" on `/writing/` and in the homepage
+Writing section.
+
+**A publication** — one entry in `_data/publications.yml` (`title`, `authors`,
+`venue`, `year`, optional `pdf`/`code`/`project`/`highlight`). The list on
+`/research/` hides itself while the file is empty.
 
 Body markup uses these components: `.figure` + `.figure__caption` for images and
 video, `.btn-row` + `.btn` for links out, `.feature` for image-beside-text,
-`.timeline` for dated lists.
+`.timeline` for dated lists, `.callout` for asides in long-form posts.
 
 ## Verifying a change
 
 ```sh
 bundle exec jekyll build --config _config.yml,_config.dev.yml   # must be warning-free
+# (the "GitHub Metadata: No GitHub API authentication" notice is expected locally)
 
 # No broken asset references
 grep -rhoE '/(images|files)/[A-Za-z0-9_./ -]+\.(png|jpg|jpeg|JPG|gif|svg|pdf|mp4|webm)' \

@@ -74,16 +74,19 @@
 }
 
 /* The section head already draws the rule, so cancel the generic
-   `.page__content h2` border and spacing here. */
+   `.page__content h2` size, border and spacing. That rule outranks a bare
+   class, hence the matching selectors. */
+.page__content .section__title,
+.archive .section__title,
 .section__title {
-  font-size: var(--step--1);
+  font-size: 0.85rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--text-faint);
+  color: var(--text-muted);
   margin: 0;
-  padding-bottom: 0;
-  border-bottom: 0;
+  padding: 0;
+  border: 0;
 }
 
 .section__link {
@@ -126,6 +129,7 @@
 }
 
 .figure__caption {
+  font-family: var(--font-sans);  /* theme gives figcaption a serif */
   margin-top: var(--space-3);
   font-size: var(--step--1);
   color: var(--text-muted);
@@ -380,7 +384,7 @@
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0.45rem;
   margin: var(--space-5) 0;
   padding: 0;
 }
@@ -390,12 +394,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0.45em 0.9em;
+  padding: 0.36em 0.8em;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface-raised);
   color: var(--text-muted);
-  font-size: var(--step--1);
+  font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
@@ -490,6 +494,8 @@
    grids should fill their column instead. */
 .page__content .news,
 .page__content .timeline,
+.archive .news,
+.archive .timeline,
 .news,
 .timeline {
   max-width: none;
@@ -549,7 +555,9 @@
   padding: var(--space-8) 0 var(--space-7);
 }
 
+.page__content .hero__eyebrow,
 .hero__eyebrow {
+  max-width: none;
   font-size: var(--step--1);
   font-weight: 700;
   text-transform: uppercase;
@@ -678,6 +686,266 @@
     grid-template-columns: 1fr;
     gap: var(--space-6);
   }
+}
+
+/* Post list (native blog posts) ------------------------------------------ */
+
+.page__content .post-list,
+.archive .post-list,
+.post-list {
+  max-width: none;
+  margin: var(--space-5) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-list__item {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 8rem) 1fr;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.post-list__date {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  padding-top: 0.3em;
+  white-space: nowrap;
+}
+
+.post-list__body {
+  min-width: 0;
+}
+
+.page__content .post-list__title,
+.archive .post-list__title,
+.post-list__title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.3;
+
+  a {
+    color: var(--text);
+    text-decoration: none;
+
+    &:hover { color: var(--accent); }
+  }
+}
+
+.page__content .post-list__excerpt,
+.archive .post-list__excerpt,
+.post-list__excerpt {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  max-width: none;
+}
+
+.post-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+@media (max-width: 37.5em) {
+  .post-list__item {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}
+
+/* Publications ------------------------------------------------------------ */
+
+.page__content .pub-list,
+.archive .pub-list,
+.pub-list {
+  max-width: none;
+  margin: var(--space-5) 0 var(--space-7);
+  padding: 0;
+  list-style: none;
+}
+
+.pub {
+  margin: 0;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.page__content .pub__title,
+.pub__title {
+  margin: 0;
+  max-width: none;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.page__content .pub__authors,
+.pub__authors {
+  margin: var(--space-1) 0 0;
+  max-width: none;
+  color: var(--text-muted);
+  font-size: var(--step--1);
+
+  b { color: var(--text); }
+}
+
+.page__content .pub__venue,
+.pub__venue {
+  margin: var(--space-1) 0 0;
+  max-width: none;
+  font-size: var(--step--1);
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.pub__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.page__content .pub__link,
+.pub__link {
+  display: inline-block;
+  padding: 0.2em 0.7em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+/* Long-form reading ------------------------------------------------------- */
+
+.callout {
+  margin: var(--space-5) 0;
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+
+  > :last-child { margin-bottom: 0; }
+  > :first-child { margin-top: 0; }
+}
+
+.page__content {
+  div.highlighter-rouge,
+  figure.highlight {
+    margin: var(--space-5) 0;
+    padding: 0;
+    background: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+
+    &:before { display: none; }  /* theme's icon badge, broken under FA5 */
+  }
+
+  .highlight,
+  pre.highlight {
+    margin: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  pre {
+    padding: var(--space-4) var(--space-5);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.65;
+    tab-size: 4;
+    color: var(--text);
+  }
+
+  /* Match the inline-code rule's :not([class]) so its pill padding does not
+     indent the first line of every block. */
+  pre code,
+  pre code:not([class]) {
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+    font-size: inherit;
+  }
+
+  /* The theme sizes `.highlight` at $type-size-7, and pre.highlight matches
+     it too, so sizes compound; pin the block to one size. */
+  div.highlighter-rouge .highlight,
+  div.highlighter-rouge pre.highlight,
+  figure.highlight pre {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.65;
+  }
+
+  div.highlighter-rouge pre.highlight {
+    padding: var(--space-4) var(--space-5);
+  }
+}
+
+/* Solarized's base text colour (#586e75) disappears on a dark background;
+   route the neutral token classes through --text instead. */
+.highlight {
+  .err, .g, .l, .n, .p, .ge, .go, .gp, .gs, .gt, .ld, .na, .nl, .nn, .nx,
+  .py, .w, .sd, .sh {
+    color: var(--text);
+  }
+}
+
+/* Post header: date + reading time, set small and monospace */
+.page__meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-6);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: var(--text-faint);
+}
+
+.page__meta-sep {
+  opacity: 0.6;
+}
+
+.page__content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: var(--space-2) 0;
 }
 
 /* Writing preview cards --------------------------------------------------- */
