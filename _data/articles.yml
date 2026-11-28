@@ -24,6 +24,10 @@
   url: https://medium.com/robots-and-you/setting-up-a-new-universal-robot-with-ros-c95a80fc22bb?sk=7868a78341ba7de7e9d0a26f1e2f513d
   date: 2024-09-07
   source: Medium
+  tags:
+    - ROS
+    - MoveIt
+    - Manipulation
   image: /images/writing/ur-ros-setup.jpg
   excerpt: >-
     The setup guide that did not exist: getting a UR5e talking to ROS and
@@ -33,6 +37,10 @@
   url: https://medium.com/robots-and-you/moving-robot-arms-a-not-so-gentle-introduction-to-manipulator-trajectories-in-ros-ea69283c0f3c?sk=dec9d7154a10e7e49a8097f0bd408a49
   date: 2025-02-01
   source: Medium
+  tags:
+    - ROS
+    - Trajectories
+    - Control
   image: /images/writing/manipulator-trajectory.jpg
   excerpt: >-
     What a trajectory actually is once you get past the planner: timestamped
@@ -42,6 +50,9 @@
   url: https://farstryke21.substack.com/p/the-crucible-of-self-supervision
   date: 2026-07-01
   source: Substack
+  tags:
+    - Computer Vision
+    - Self-Supervised Learning
   image: /images/writing/self-supervision-rally.jpg
   excerpt: >-
     What looked like a tennis match between Meta and Google turned out to be a

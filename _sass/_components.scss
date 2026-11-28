@@ -1930,6 +1930,11 @@ html.cmdk-open { overflow: hidden; }
     color: var(--accent);
     transform: translateX(3px);
   }
+
+  &:hover .card__arrow--ext,
+  &:focus-within .card__arrow--ext {
+    transform: translate(2px, -2px);
+  }
 }
 
 .post-list__item--media {

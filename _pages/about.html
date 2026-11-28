@@ -161,10 +161,7 @@ redirect_from:
     <h2 class="section__title">Writing</h2>
     <a class="section__link" href="{{ base_path }}/writing/">All writing &rarr;</a>
   </div>
-  {% if site.posts.size > 0 %}
-    {% include post-list.html limit=3 %}
-  {% endif %}
-  {% include article-cards.html limit=3 reveal=true %}
+  {% include post-list.html limit=4 %}
 </section>
 {% endif %}
 
