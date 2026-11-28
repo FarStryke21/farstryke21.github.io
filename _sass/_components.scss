@@ -114,14 +114,23 @@
   }
 }
 
+/* <figure class="figure"> also matches the theme's `figure` rule, which is a
+   space-between flexbox with `figure img { width: 100% }`; reset both so
+   small diagrams keep their natural size and captions sit underneath. */
+figure.figure {
+  display: block;
+}
+
 .figure {
   margin: var(--space-6) 0;
   text-align: center;
 
   img,
   video {
+    width: auto;
     max-width: 100%;
     height: auto;
+    margin: 0 auto;
     border-radius: var(--radius-md);
     border: 1px solid var(--border);
     background: var(--surface-raised);
@@ -2304,10 +2313,14 @@ html.cmdk-open { overflow: hidden; }
   opacity: 0.6;
 }
 
-.page__content .katex-display {
+/* Display equations scroll inside their own box on narrow screens instead
+   of clipping (body has overflow-x: clip). */
+.page__content .katex-display,
+.katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: var(--space-2) 0;
+  max-width: 100%;
+  padding-block: 0.25rem;
 }
 
 /* Document embed (CV) ----------------------------------------------------- */

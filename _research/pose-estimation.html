@@ -2,6 +2,8 @@
 title: "Pose Estimation: Understanding what is where?"
 collection: research
 order: 4
+toc: true
+math: true
 excerpt: "Estimating the position and orientation of objects in cluttered scenes, where occlusion strips away the depth information most methods rely on."
 image: /images/research/pose_estimate/baseline.png
 redirect_from:
@@ -9,91 +11,114 @@ redirect_from:
 ---
 
 <div class="btn-row">
-    <div class="btn-group">
-        <a href="/files/Poster_finaldraft.pdf"
-         class="btn">
-            <i class="fas fa-file-alt"></i>
-            <span>Poster</span>
-        </a>
-    </div>
+  <a href="/files/Poster_finaldraft.pdf" class="btn btn--primary">
+    <i class="fas fa-file-alt" aria-hidden="true"></i> Poster (PDF)
+  </a>
 </div>
 
 <p>
-Pose estimation refers to the process of determining the position and orientation of objects in a given scene. It involves calculating the spatial relationship between the camera and the object, often represented as a 6-DoF (six degrees of freedom) pose consisting of three translational and three rotational parameters.
+  Pose estimation means recovering an object's position and orientation in a
+  scene: its 6-DoF pose, three translations and three rotations, relative to
+  the sensor. A robot needs it before it can interact with anything, whether
+  that is grasping, navigating or working alongside people.
 </p>
 
 <p>
-Why do we need to know where the objects are? The answer is simple: to interact with them. In the context of robotics, pose estimation is a fundamental task that enables robots to perceive and understand the environment, which is essential for various applications such as object manipulation, navigation, and human-robot interaction.
+  Approaches split broadly into model-based methods, which match observations
+  against a 3D model of the object, and data-driven methods, which learn pose
+  directly from data. My work here is model-based: estimating a part's pose
+  from a point cloud, using the same structured light sensor that does the
+  scanning, so no extra hardware is needed.
 </p>
+
+<h2>Why the Metrology Pipeline Needs It</h2>
 
 <p>
-Much work has been done in the field of pose estimation, and various methods have been proposed to solve this problem. These methods can be broadly categorized into two types: model-based and data-driven approaches. Model-based methods rely on a 3D model of the object to estimate its pose, while data-driven methods use machine learning techniques to learn the pose directly from the data.
+  In the <a href="/research/robotic-metrology/">robotic metrology</a> cell, the
+  viewpoints that guarantee full surface coverage are computed for a nominal
+  part pose. If the part sits even slightly differently on the turntable,
+  those viewpoints no longer cover the surface. Pose estimation closes that
+  gap: estimate where the part actually is, then correct the viewpoints to
+  match.
 </p>
 
-<h2>Getting some context</h2>
-<p>
-Take an example of the Metrology Pipeline. We are capturing the surface of the object using a 3D scanner. For this purpose we calculate the set of viewpoints we need to orient the sensor to capture the entire surface of the object. However, these poses are calculated with a given pose of the object. If the object is not in the correct pose, the calculated poses will not be able to capture the entire surface of the object. This is where the pose estimation comes into play. We estimate the pose of the object and then correct the set of viewpoints to capture the entire surface of the object.
-</p>
+<figure class="figure">
+  <img src="/images/research/pose_estimate/main.png"
+       alt="Two renders of a blue specimen on a turntable surrounded by small viewpoint markers: on the left, labelled Required Pose, the planned viewpoints; on the right, labelled Actual Pose, the part rotated relative to them.">
+  <figcaption class="figure__caption">The viewpoints are planned for the required pose (left); the part's actual pose (right) differs, so the plan has to be corrected before scanning.</figcaption>
+</figure>
 
-<div class="figure">
-    <img src="/images/research/pose_estimate/main.png" alt="" style="width: 650px">
-</div>
-
-<p>
-Our area of interest lies in the development of model-based methods for pose estimation. We are currently working on a project that aims to estimate the pose of objects using a point cloud. We use a structured light sensor capture the surface area and want to limit estimating the pose without changing the sensor. 
-</p>
-
-
-<div class="figure">
-    <img src="/images/research/pose_estimate/pipeline.png" alt="" style="width: 650px">
-</div>
+<figure class="figure">
+  <img src="/images/research/pose_estimate/pipeline.png"
+       alt="Pipeline diagram: coarse registration (RANSAC on FPFH features), fine registration (point-to-plane ICP), pose extraction (error determination), reprojection on sensor plane (pixel-wise probability) and opinion pooling (assigned confidence), connected to a viewpoint planner and a pose correction module.">
+  <figcaption class="figure__caption">The pose estimation pipeline: coarse then fine registration, pose extraction, and a reprojection-based confidence score that feeds the pose correction module.</figcaption>
+</figure>
 
 <h2>Global Registration</h2>
 
 <p>
-The Fast Point Feature Histograms (FPFH) is a feature descriptor that is used to describe the local geometric properties of a point in a point cloud. It is an extension of the Point Feature Histograms (PFH) descriptor, which captures the relationships between the point and its neighbors by computing the histogram of the geometric properties of the point pairs. The FPFH descriptor improves the efficiency of the PFH descriptor by introducing a fast and robust method for computing the local reference frame of the point, which is used to align the point pairs before computing the histogram.
+  Fast Point Feature Histograms (FPFH) describe the local geometry around each
+  point in a cloud. They extend Point Feature Histograms (PFH), which build a
+  histogram of geometric relationships between a point and its neighbors;
+  FPFH makes this much cheaper to compute, using a fast and robust local
+  reference frame to align point pairs before building the histogram.
 </p>
 
-
-<div class="figure">
-    <img src="/images/research/pose_estimate/fpfh.png" alt="" style="width: 400px">
-</div>
+<figure class="figure">
+  <img src="/images/research/pose_estimate/fpfh.png"
+       alt="Two FPFH histograms: one for generic points, with a few tall isolated bins, and one for feature points, with a broader, richer distribution across bins.">
+  <figcaption class="figure__caption">FPFH signatures for a generic point (top) and a feature point (bottom). Feature points have richer histograms, which is what makes them useful for matching.</figcaption>
+</figure>
 
 <p>
-We leverage the FPFH descriptor to estimate the pose of objects in a point cloud. We first extract the FPFH features from the point cloud and then match them with the features of the object model to estimate the rough pose. This rough global registration takes place using a down-sampled point cloud and using Random Sample Consensus (RANSAC) to fit the points.
+  I extract FPFH features from the scene cloud and match them against the
+  object model's features to get a rough pose. This global registration runs
+  on downsampled clouds, with Random Sample Consensus (RANSAC) fitting the
+  transform to the matched features.
 </p>
-
 
 <h2>Fine Registration</h2>
 
 <p>
-The output of the global registration provides a warm start to the fine registration algorithm. We use the Point-to-Plane Iterative Closest Point (ICP) algorithm to refine the pose estimate. The ICP algorithm iteratively aligns the point cloud with the object model by minimizing the distance between the corresponding points. We use the FPFH features to compute the correspondences between the point cloud and the object model, which are then used to update the pose estimate.
+  The global estimate warm-starts point-to-plane ICP, which refines the pose
+  by iteratively minimizing the distance between corresponding points on the
+  scan and the model, with correspondences seeded from the FPFH matches. The
+  transform ICP converges to is the object's pose.
 </p>
 
-<p>
-The output of the fine registration provides a transform which can be used to estimate the pose of the object.
-</p>
-
-
-<div class="figure">
-    <img src="/images/research/pose_estimate/data.png" alt="" style="width: 250px">
-</div>
-
-<div class="figure">
-    <img src="/images/research/pose_estimate/result.png" alt="" style="width: 400px">
+<div class="figure--split">
+  <figure class="figure">
+    <img src="/images/research/pose_estimate/data.png"
+         alt="Two point clouds of the specimen: a cyan source point cloud from the sensor and a red-and-green target object model.">
+    <figcaption class="figure__caption">Inputs: the scanned source cloud (top) and the target object model (bottom).</figcaption>
+  </figure>
+  <figure class="figure">
+    <img src="/images/research/pose_estimate/result.png"
+         alt="The source and target clouds overlaid after alignment in blue and green, with sensor frames O1 and O2 drawn on either side.">
+    <figcaption class="figure__caption">Output: the aligned point cloud, with the two sensor frames $O_1$ and $O_2$.</figcaption>
+  </figure>
 </div>
 
 <h2>Implementation</h2>
 
 <p>
-The current version of the pose estimation pipeline is implemented in Python using the Open3D library along with our in-house ROS bindings for point cloud data. The current implementation takes on average 3.3 seconds to capture the rough scan for the pose module, and the pose estimation engine provides a result in under 4 seconds. The entire pipeline can provide a pose estimate in under 8 seconds, and is currently available as a ROS Node for use in ROS based systems.
+  The pipeline is implemented in Python with Open3D and our in-house ROS
+  bindings for point cloud data. Capturing the rough scan takes 3.3 seconds on
+  average, the pose estimation engine returns in under 4 seconds, and the full
+  pipeline produces a pose estimate in under 8 seconds. It is available as a
+  ROS node for ROS-based systems. The final stage scores each estimate with
+  the <a href="/research/registration-quality-metric/">registration quality metric</a>.
 </p>
 
-
-<div class="figure">
-    <img src="/images/research/pose_estimate/solution.png" alt="" style="width: 600px">
-</div>
+<figure class="figure">
+  <img src="/images/research/pose_estimate/solution.png"
+       alt="Photo of the white printed specimen on the turntable with an overlay showing the estimated 4x4 pose transformation matrix and a confidence of 0.8376.">
+  <figcaption class="figure__caption">The pipeline's output on a real part: the estimated pose transformation matrix and its confidence score.</figcaption>
+</figure>
 
 <p>
-Future work includes improving the performance by leveraging the Point Cloud Library (PCL) for feature extraction and aligning. The feature extraction process make it an ideal candidate for GPU processing. The final objective is to have a pose estimate rate of 1 Hz or more for live object tracking during the scanning process.
+  Next, I plan to move feature extraction and alignment to the Point Cloud
+  Library (PCL). Feature extraction is well suited to the GPU. The goal is a
+  pose estimate rate of 1 Hz or better, enough for live object tracking during
+  scanning.
 </p>

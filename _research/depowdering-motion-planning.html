@@ -8,50 +8,52 @@ redirect_from:
   - /research/research4/
 ---
 
-<h2>Green Parts in Metal Additive Manufacturing</h2>
-<p>Green parts in metal additive manufacturing (AM) refer to the initial, unfinished components produced directly from the AM process before any post-processing steps. Here are the key points about green parts in metal AM:</p>
+<h2>The Depowdering Problem</h2>
 
-<h3>Characteristics of Green Parts</h3>
-<ul>
-    <li><strong>Composition:</strong> Green parts consist of metal powder particles held together by a binding agent.</li>
-    <li><strong>Structure:</strong> They are soft and fragile, with the metal powder only loosely bound.</li>
-    <li><strong>Density:</strong> Green parts have low density compared to the final product, often containing around 50% binder material.</li>
-</ul>
+<p>
+  In binder-based metal additive manufacturing, a printed part comes out of
+  the machine as a "green" part: metal powder held together by a binder,
+  buried in the loose powder of the build bed. Before the part can be cured or
+  sintered, someone has to dig it out and clear the powder away.
+</p>
 
-<h2>Benefits of Robots in Additive Manufacturing</h2>
-<p>Using robots for tasks like handling green parts in additive manufacturing offers several advantages:</p>
-<ul>
-    <li><strong>Increased Efficiency:</strong> Robots reduce labor costs and automate processes, improving consistency.</li>
-    <li><strong>Flexibility:</strong> Well-suited for low-volume, high-mix production environments common in AM.</li>
-    <li><strong>Enhanced Capabilities:</strong> Enable multi-directional fabrication and larger build volumes.</li>
-    <li><strong>Improved Quality:</strong> Reduce variation and inconsistencies in part production.</li>
-    <li><strong>Adaptability:</strong> Can handle batch-to-batch variability in part geometries.</li>
-    <li><strong>Continuous Production:</strong> Help transform AM from batch to continuous processes.</li>
-    <li><strong>Versatility:</strong> Utilize various tools for support removal and finishing.</li>
-    <li><strong>Cost-effective at Scale:</strong> Economically advantageous as production increases.</li>
-</ul>
-<p>These benefits help overcome challenges in scaling up AM for production applications.</p>
+<p>
+  Green parts are soft, fragile and low in density, so this step is delicate,
+  messy and still largely manual. Automating it means planning motions that
+  reach into a powder bed and lift a part out without applying the kind of
+  force that would damage it.
+</p>
 
-<h2>Developing Simulation Framework using Gazebo</h2>
-<p>Gazebo provides an excellent platform for developing a simulation framework for robotic manipulation of green parts in metal additive manufacturing. As a powerful open-source robotics simulator, Gazebo offers high-fidelity physics, rendering, and sensor models that can accurately represent the delicate nature of green parts. </p>
+<h2>Motion Planning in Simulation</h2>
 
-<p>Leveraging the abilities of Gazebo, I developed a simulation for the problem to test the high level motion planning for the system. This utilized MoveIt for planning the paths.</p>
+<p>
+  I started in simulation. I built a Gazebo environment of the depowdering
+  task to develop and test the high-level motion planning, using MoveIt to
+  plan the arm's paths.
+</p>
 
-<div class="figure">
-    <video controls>
-        <source src="/images/research/depowdering/sim.mp4" type="video/mp4">
-        Your browser does not support the video tag.
-    </video>
-    <div class="figure__caption">De-powdering Simulation with Gazebo.</div>
-</div>
+<figure class="figure">
+  <video controls preload="metadata" playsinline
+         aria-label="Gazebo simulation of a white robot arm on a rail planning motions over the work area.">
+    <source src="/images/research/depowdering/sim.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+  <figcaption class="figure__caption">The depowdering task in Gazebo, with paths planned in MoveIt.</figcaption>
+</figure>
 
-<p>This was deployed on the hardware for performing the picking actions. We are currently iterating through various designs for the gripper and I will update the progress here soon!</p>
+<h2>Hardware Validation</h2>
 
-<div class="figure">
-    <video controls>
-        <source src="/images/research/depowdering/live.mp4" type="video/mp4">
-        Your browser does not support the video tag.
-    </video>
-    <div class="figure__caption">Hardware deployment on the DENSO arm.</div>
-</div>
+<p>
+  I then deployed the same planning stack on a DENSO manipulator to run the
+  picking motions on hardware. Gripper design is still being iterated, and I
+  will update this page as it develops.
+</p>
 
+<figure class="figure">
+  <video controls preload="metadata" playsinline
+         aria-label="Video of a DENSO robot arm on a bench running picking motions above a tray of small parts.">
+    <source src="/images/research/depowdering/live.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+  <figcaption class="figure__caption">The planned picking motions running on the DENSO arm.</figcaption>
+</figure>

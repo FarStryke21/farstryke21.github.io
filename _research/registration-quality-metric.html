@@ -3,6 +3,8 @@ title: "Quality Metric for Aligned Point Clouds"
 collection: research
 order: 3
 featured: true
+toc: true
+math: true
 excerpt: "A quality metric for point cloud registration, so a pipeline can tell whether an alignment is good enough to act on rather than assuming it is."
 image: /images/research/quality_metric/banner.jpg
 redirect_from:
@@ -10,71 +12,131 @@ redirect_from:
 ---
 
 <p>
-Point cloud registration is a fundamental task in computer vision and robotics that involves aligning two or more point clouds to form a single cloud. It is a critical step in many applications, such as 3D reconstruction, object recognition, and robot localization. The quality of the registration is crucial for the success of these applications, as it directly affects the accuracy of the results drawn from cloud.
+  Point cloud registration, aligning two or more clouds into one, sits
+  underneath 3D reconstruction, object recognition and robot localization.
+  Whatever a system does next with the merged cloud is only as accurate as
+  that alignment, so a pipeline needs a way to measure registration quality
+  rather than assume it.
 </p>
 
 <p>
-Because of this, it is essential to quantify the registration quality to evaluate the performance of the registration algorithm and compare different methods. Most approaches either use a sum of squared point-to-point distances or point-to-plane measures after alignment.
+  Most pipelines score an alignment with a sum of squared point-to-point or
+  point-to-plane distances. This work builds instead on the reprojection-based
+  alignment quality metric introduced by Igor Bogoslavskyi and Cyrill
+  Stachniss, adapted to the dense, static scans in our
+  <a href="/research/robotic-metrology/">metrology cell</a>.
 </p>
 
-<p>
-The purpose of our research is to expand on the idea of re-projection metrics for alignment quality introduced by Igor Bogoslavskyi and Cyrill Stachniss.
-</p>
-
-<h2>Getting some context</h2>
-<p>
-When we think of registration, one of the most successful algorithm is the Iterative Closest Point (ICP) algorithm. The ICP algorithm iteratively aligns two point clouds by minimizing the distance between the corresponding points. The quality of the registration is often evaluated by measuring the distance between the aligned points, which is known as the re-projection error.
-</p>
-<div class="figure">
-    <img src="/images/research/quality_metric/car_cloud.png" alt="" style="width: 650px">
-</div>
-<p>
-Take an example of the car point clouds seen above. On the left we have an example of a good alignment, and on the right we can see a bad alignment. The alignment quality is often depended on factors like point cloud density, tunable parameters, and noise seen in the cloud.
-</p>
-
-<p>
-Most existing metrics like the Mahalanobis distance, the Hausdorff distance, and the Chamfer distance are used to evaluate the quality of the registration. However, these metrics are not always suitable for evaluating the quality of the registration, as they fail to be compatible across point clouds with different densities and noise levels.
-</p>
-
-<h2>Our Approach</h2>
-
-<p>
-Our approach is completely agnostic to the used alignment method as long as it computes the 3D transformation between the sensor poses at scanning time. Unlike the work of Bogoslavskyi et al, we focus on developing the algorithm specifically for static environments and dense point clouds.
-</p>
-<div class="figure">
-    <img src="/images/research/quality_metric/projection.png" alt="" style="width: 400px">
-</div>
-<p>
-When checking the alignment of two point clouds, each point cloud is projected on an image plane defined at the point cloud coordinate frame. Two point clouds and their two coordinate frames result in four reprojected images as shown in the image below. This leads to four projected depth images I11, I12, I21, and I22, where Ici refers to the projection of the cloud Cc into the first or second image plane (index i). Each pixel in Ici stores the distance between the 3D point in Cc and the origin Oi. 
-</p>
-
-<div class="figure">
-    <img src="/images/research/quality_metric/image_planes.png" alt="" style="width: 650px">
+<div class="callout">
+  <p>
+    <b>Takeaway.</b> The metric returns a score between 0 and 1. In practice,
+    <b>around 0.8 indicates a good alignment</b>, and the score drops quickly
+    under even small translation or rotation errors, which is exactly the
+    sensitivity you want from a gate that decides whether to trust an
+    alignment.
+  </p>
 </div>
 
+<h2>Context</h2>
+
 <p>
-The analysis relies on comparing the depth images I11 to I21 and I12 to I22. We estimate the probability of points in the two images being reprojections of the same point in the clouds. This results in an array of votes provided by all eligible points. Opinion pooling gives us an average value lying between 0 and 1, which describes how good the alignment is. Higher the value, better the alignment. In most physical cases, we see 0.8 as a good alignment.
+  Iterative Closest Point (ICP) is one of the most successful registration
+  algorithms. It aligns two clouds by repeatedly minimizing the distance
+  between corresponding points, and its residual is the usual measure of how
+  well it did. But alignment quality depends on point density, noise and the
+  algorithm's tuning parameters, so the same residual can mean very different
+  things for different scans.
 </p>
 
-<div class="figure">
-    <img src="/images/research/quality_metric/results.png" alt="" style="width: 650px">
-</div>
+<figure class="figure">
+  <img src="/images/research/quality_metric/car_cloud.png"
+       alt="Two pairs of red and blue car point clouds: on the left, marked with a thumbs-up, the clouds overlap cleanly; on the right, marked with a thumbs-down, the blue cloud is visibly offset.">
+  <figcaption class="figure__caption">A good alignment (left) and a bad one (right) of the same pair of car scans.</figcaption>
+</figure>
+
 <p>
-The final alignment quality is highly sensitive to misalignment. To benchmark the performance, we introduced unit translation and rotation errors to an alignment set created using ICP. Even the slightest misalignment sees an immediate drop in the metric.
+  Standard measures such as the Mahalanobis, Hausdorff and Chamfer distances
+  share this problem: their values are not comparable across clouds with
+  different densities and noise levels, which makes them poor thresholds for
+  deciding whether an alignment is good enough.
 </p>
 
-<div class="figure">
-    <img src="/images/research/quality_metric/sensitivity.png" alt="" style="width: 650px">
-</div>
+<h2>Approach</h2>
+
+<p>
+  The metric is agnostic to the alignment method, as long as the method
+  returns the 3D transformation between the sensor poses at scan time. Unlike
+  Bogoslavskyi and Stachniss, I designed it specifically for static
+  environments and dense point clouds.
+</p>
+
+<figure class="figure">
+  <img src="/images/research/quality_metric/projection.png"
+       alt="A blue point cloud C1 projected through rays onto an image plane I11 in front of the sensor origin O1.">
+  <figcaption class="figure__caption">Projecting cloud $C_1$ onto the image plane of its own sensor origin $O_1$ produces the depth image $I_{11}$.</figcaption>
+</figure>
+
+<p>
+  Each cloud is projected onto an image plane defined at each cloud's
+  coordinate frame. Two clouds and two frames give four depth images,
+  $I_{11}$, $I_{12}$, $I_{21}$ and $I_{22}$, where $I_{ci}$ is the projection
+  of cloud $C_c$ onto the image plane of origin $O_i$. Each pixel of $I_{ci}$
+  stores the distance between a 3D point of $C_c$ and the origin $O_i$.
+</p>
+
+<figure class="figure">
+  <img src="/images/research/quality_metric/image_planes.png"
+       alt="Two point clouds C1 and C2 with sensor origins O1 and O2, shown before and after alignment, with the four projected depth images I11, I12, I21 and I22 marked at each origin.">
+  <figcaption class="figure__caption">After alignment, both clouds are projected into both sensor frames, giving the four depth images $I_{11}$, $I_{21}$ (at $O_1$) and $I_{12}$, $I_{22}$ (at $O_2$).</figcaption>
+</figure>
+
+<p>
+  The metric compares $I_{11}$ with $I_{21}$, and $I_{12}$ with $I_{22}$. For
+  each eligible pixel, it estimates the probability that the two depth values
+  are reprojections of the same physical point, which gives an array of
+  votes. Opinion pooling turns those votes into a single score between 0 and
+  1: the higher the value, the better the alignment.
+</p>
+
+<figure class="figure">
+  <img src="/images/research/quality_metric/results.png"
+       alt="An aligned point cloud of the printed specimen in blue and green between two sensor origins, above four colored depth images labelled I11, I21, I12 and I22.">
+  <figcaption class="figure__caption">The metric on a real scan pair: the aligned specimen cloud, and the four depth images it compares.</figcaption>
+</figure>
+
+<p>
+  To test sensitivity, I took an ICP alignment and introduced unit
+  translation and rotation errors. The score peaks at zero error and falls off
+  sharply on either side; even a slight misalignment shows up immediately.
+</p>
+
+<figure class="figure">
+  <img src="/images/research/quality_metric/sensitivity.png"
+       alt="Line plot titled Metric Sensitivity to Error: assigned confidence peaks just above 0.8 at zero error and falls toward 0.3 at plus and minus one unit, with a shaded band; below, three renders of the specimen show red misaligned regions on either side of a well-aligned green one.">
+  <figcaption class="figure__caption">Assigned confidence against injected error. The score peaks above 0.8 for the correct alignment and drops quickly as error grows in either direction; the renders below show the corresponding alignments.</figcaption>
+</figure>
+
 <h2>Implementation</h2>
 
 <p>
-The current version of the pose estimation pipeline is implemented in Python using the Open3D library along with our in-house ROS bindings for point cloud data. The current implementation takes on average 3.3 seconds to capture the rough scan for the quality module, and the quality assignment engine provides a result in under 5 seconds. The entire pipeline can provide a pose estimate in under 8 seconds, and is currently available as a ROS Node for use in ROS based systems.
+  The metric is implemented in Python with Open3D and our in-house ROS
+  bindings for point cloud data, and it runs inside the
+  <a href="/research/pose-estimation/">pose-estimation pipeline</a> as its
+  confidence stage. Capturing the rough scan takes 3.3 seconds on average,
+  quality assignment returns in under 5 seconds, and the full pipeline
+  produces a pose estimate with its confidence in under 8 seconds. It is
+  available as a ROS node for ROS-based systems.
 </p>
 
-<div class="figure">
-    <img src="/images/research/quality_metric/example_result.png" alt="" style="width: 650px">
-</div>
+<figure class="figure">
+  <img src="/images/research/quality_metric/example_result.png"
+       alt="Photo of the white printed specimen on the turntable with an overlay showing the estimated 4x4 pose transformation matrix and a confidence of 0.8376.">
+  <figcaption class="figure__caption">Output on a real part: the estimated pose transformation and its assigned confidence of 0.8376.</figcaption>
+</figure>
+
 <p>
-Future work includes improving the performance by leveraging the Point Cloud Library (PCL) for feature extraction and aligning. The feature extraction process make it an ideal candidate for GPU processing. The final objective is to have a pose estimate rate of 1 Hz or more for realtime quality analysis in dynamic environments.
+  Next, I plan to move feature extraction and alignment to the Point Cloud
+  Library (PCL). Feature extraction in particular is well suited to the GPU.
+  The goal is a pose estimate rate of 1 Hz or better, fast enough for
+  real-time quality analysis in dynamic environments.
 </p>
