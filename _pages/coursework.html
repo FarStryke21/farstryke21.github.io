@@ -1,176 +1,157 @@
 ---
 layout: archive
-title: "Coursework at Carnegie Mellon University"
+title: "Coursework"
 permalink: /coursework/
 author_profile: false
+excerpt: "Graduate coursework at Carnegie Mellon across robot learning, probabilistic ML, perception, planning and control."
 redirect_from:
   - /coursework
 ---
 
+{% comment %}
+  Data: _data/coursework.yml. Everything on this page (stats, chip counts,
+  section counts) is computed from it, so adding a course is a one-file change.
+{% endcomment %}
+
+{% assign groups = site.data.coursework %}
+{% assign n_total = 0 %}{% assign n_phd = 0 %}{% assign n_ms = 0 %}{% assign n_aud = 0 %}{% assign n_with = 0 %}
+{% assign depts = "" %}{% assign project_urls = "" %}
+{% for g in groups %}{% for c in g.courses %}
+  {% assign n_total = n_total | plus: 1 %}
+  {% if c.level == "phd" %}{% assign n_phd = n_phd | plus: 1 %}{% elsif c.level == "ms" %}{% assign n_ms = n_ms | plus: 1 %}{% else %}{% assign n_aud = n_aud | plus: 1 %}{% endif %}
+  {% if c.projects.size > 0 %}{% assign n_with = n_with | plus: 1 %}{% endif %}
+  {% assign depts = depts | append: c.dept | append: "," %}
+  {% for p in c.projects %}{% assign project_urls = project_urls | append: p.url | append: "," %}{% endfor %}
+{% endfor %}{% endfor %}
+{% assign dept_list = depts | split: "," | uniq %}
+{% assign n_projects = project_urls | split: "," | uniq | size %}
+{% assign dept_order = "RI,ML,MechE,Stats" | split: "," %}
+
 <p class="lede">
-  Graduate coursework in robotics, controls, perception and learning. Where a
-  course produced work I can show, it is linked; everything is also on the
+  Graduate coursework at Carnegie Mellon, grouped by theme rather than by
+  semester. Where a course produced work I can show, it links to the
+  project; everything is also on the
   <a href="{{ '/projects/' | relative_url }}">projects</a> page.
 </p>
 
-{% comment %}
-  Course numbers appear only where they are confirmed. To add one, drop a
-  <span class="course__code">24-XXX</span> into that course's __head.
-{% endcomment %}
+<dl class="coursework-stats">
+  <div class="coursework-stat" data-spotlight>
+    <dt>Courses</dt>
+    <dd>{{ n_total }}</dd>
+  </div>
+  <div class="coursework-stat" data-spotlight>
+    <dt>Departments</dt>
+    <dd>{{ dept_list.size }}</dd>
+    <span class="coursework-stat__note">{{ dept_order | join: " · " }}</span>
+  </div>
+  <div class="coursework-stat" data-spotlight>
+    <dt>PhD / MS</dt>
+    <dd>{{ n_phd }}<span class="coursework-stat__sep">/</span>{{ n_ms }}</dd>
+    {% if n_aud > 0 %}<span class="coursework-stat__note">+ {{ n_aud }} audited</span>{% endif %}
+  </div>
+  <div class="coursework-stat" data-spotlight>
+    <dt>Linked projects</dt>
+    <dd>{{ n_projects }}</dd>
+  </div>
+</dl>
 
-<div class="semester">
-  <h2 class="semester__title">Spring 2024</h2>
-  <ul class="courses">
-
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">16-825</span>
-        <h3 class="course__name">Learning for 3D Vision</h3>
-        <span class="course__prof"><a href="https://shubhtuls.github.io/" target="_blank" rel="noopener">Shubham Tulsiani</a></span>
-      </div>
-      <ul class="course__outputs">
-        <li><a href="/projects/7_gaussian_splatting/">Gaussian Splatting</a></li>
-        <li><a href="/projects/5_volume_rendering/">Volume Rendering &amp; NeRF</a></li>
-        <li><a href="/projects/1_diffusion_models/">Building a Diffusion Model</a></li>
-        <li><a href="/projects/9_SD_PoseEstimation/">Pose Estimation through Stable Diffusion</a></li>
-      </ul>
-    </li>
-
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">24-784</span>
-        <h3 class="course__name">Trustworthy AI Autonomy</h3>
-        <span class="course__prof"><a href="https://www.meche.engineering.cmu.edu/directory/bios/zhao-ding.html" target="_blank" rel="noopener">Ding Zhao</a></span>
-      </div>
-      <ul class="course__outputs">
-        <li><a href="/projects/8_SAC_Carla/">SAC Policy for Autonomous Vehicles</a></li>
-      </ul>
-    </li>
-
-  </ul>
+<div class="chip-row" role="group" aria-label="Filter courses">
+  <button type="button" class="chip" data-filter="all" aria-pressed="true">All <span class="chip__count">{{ n_total }}</span></button>
+  <button type="button" class="chip" data-filter="level:phd" aria-pressed="false">PhD <span class="chip__count">{{ n_phd }}</span></button>
+  <button type="button" class="chip" data-filter="level:ms" aria-pressed="false">MS <span class="chip__count">{{ n_ms | plus: n_aud }}</span></button>
+  <button type="button" class="chip" data-filter="projects" aria-pressed="false">With projects <span class="chip__count">{{ n_with }}</span></button>
+  {% for d in dept_order %}
+    {% assign n_d = 0 %}
+    {% for g in groups %}{% for c in g.courses %}{% if c.dept == d %}{% assign n_d = n_d | plus: 1 %}{% endif %}{% endfor %}{% endfor %}
+    {% if n_d > 0 %}<button type="button" class="chip" data-filter="dept:{{ d }}" aria-pressed="false">{{ d }} <span class="chip__count">{{ n_d }}</span></button>{% endif %}
+  {% endfor %}
 </div>
 
-<div class="semester">
-  <h2 class="semester__title">Fall 2023</h2>
-  <ul class="courses">
+{% for g in groups %}
+<section class="section course-group" id="{{ g.id }}" data-reveal>
+  <div class="section__head">
+    <h2 class="section__title">{{ g.title }}</h2>
+    <span class="course-group__count" data-group-count>{{ g.courses.size }} {% if g.courses.size == 1 %}course{% else %}courses{% endif %}</span>
+  </div>
+  {% if g.blurb %}<p class="course-group__blurb">{{ g.blurb }}</p>{% endif %}
 
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">16-782</span>
-        <h3 class="course__name">Planning and Decision Making in Robotics</h3>
-        <span class="course__prof"><a href="https://www.cs.cmu.edu/~maxim/" target="_blank" rel="noopener">Maxim Likhachev</a></span>
-      </div>
-      <ul class="course__outputs">
-        <li><a href="/projects/3_16782/">Lifelong Multi-Agent Planning with CBS</a></li>
-      </ul>
-    </li>
-
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">16-831</span>
-        <h3 class="course__name">Introduction to Robot Learning</h3>
-        <span class="course__prof"><a href="https://www.cs.cmu.edu/~dpathak/" target="_blank" rel="noopener">Deepak Pathak</a></span>
-      </div>
-      <ul class="course__outputs">
-        <li><a href="/projects/4_MARL/">Multi-Agent RL for Warehouses</a></li>
-      </ul>
-    </li>
-
-  </ul>
-</div>
-
-<div class="semester">
-  <h2 class="semester__title">Spring 2023</h2>
-  <ul class="courses">
-
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">16-745</span>
-        <h3 class="course__name">Optimal Control and Reinforcement Learning</h3>
-        <span class="course__prof"><a href="https://www.ri.cmu.edu/ri-faculty/zachary-manchester/" target="_blank" rel="noopener">Zachary Manchester</a></span>
-      </div>
-      <ul class="course__outputs">
-        <li><a href="/projects/OCRL/">Lap Time Optimization for Formula One Cars</a></li>
-      </ul>
-    </li>
-
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">24-778</span>
-        <h3 class="course__name">Mechatronics Design</h3>
-        <span class="course__prof">
-          <a href="https://www.ri.cmu.edu/ri-faculty/cameron-riviere/" target="_blank" rel="noopener">Cameron Riviere</a> ·
-          <a href="https://www.ri.cmu.edu/ri-faculty/zeynep-temel/" target="_blank" rel="noopener">Zeynep Temel</a>
+  <div class="course-grid">
+    {% for c in g.courses %}
+    {% if c.level == "audited" %}{% assign lvl = "ms audited" %}{% else %}{% assign lvl = c.level %}{% endif %}
+    <article class="course-card" data-spotlight
+             data-level="{{ lvl }}" data-dept="{{ c.dept }}"
+             data-has-projects="{% if c.projects.size > 0 %}true{% else %}false{% endif %}">
+      <div class="course-card__meta">
+        <span class="course-card__code">{{ c.code }}</span>
+        <span class="course-card__dept course-card__dept--{{ c.dept | downcase }}">{{ c.dept }}</span>
+        {% if c.level == "phd" %}<span class="course-card__level">PhD</span>{% endif %}
+        <span class="course-card__term">
+          {% if c.status == "current" %}<span class="course-card__dot" aria-hidden="true"></span>{{ c.term }} · Current
+          {% elsif c.status == "upcoming" %}<span class="course-card__dot course-card__dot--upcoming" aria-hidden="true"></span>{{ c.term }} · Enrolled
+          {% elsif c.level != "audited" %}{{ c.term }}{% endif %}
         </span>
       </div>
-      <ul class="course__outputs">
-        <li><a href="/projects/2_Shipbot/">Marine Vessel Support Robot</a></li>
-      </ul>
-    </li>
 
-  </ul>
-</div>
+      <h3 class="course-card__title">{{ c.title }}</h3>
 
-<div class="semester">
-  <h2 class="semester__title">Fall 2022</h2>
-  <ul class="courses">
+      {% if c.instructors.size > 0 %}
+        <p class="course-card__prof">
+          {% for p in c.instructors %}<a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.name }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}
+        </p>
+      {% endif %}
 
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">24-678</span>
-        <h3 class="course__name">Computer Vision</h3>
-        <span class="course__prof"><a href="https://www.andrew.cmu.edu/user/shimada/" target="_blank" rel="noopener">Kenji Shimada</a></span>
-      </div>
-      <ul class="course__outputs">
-        <li><a href="/projects/PanelGap_CV/">Panel Gap Identification for Automobiles</a></li>
-      </ul>
-    </li>
+      {% if c.projects.size > 0 %}
+        <ul class="course-card__projects">
+          {% for p in c.projects %}
+            <li><a href="{{ p.url | relative_url }}"><span aria-hidden="true">&rarr;</span> {{ p.title }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
 
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">24-677</span>
-        <h3 class="course__name">Modern Control Theory</h3>
-        <span class="course__prof"><a href="https://www.andrew.cmu.edu/user/capn/" target="_blank" rel="noopener">Mark Bedillion</a></span>
-      </div>
-      <ul class="course__outputs">
-        <li><a href="/projects/MCT/">Controllers for Buggy Racing</a></li>
-      </ul>
-    </li>
+<p id="course-empty" class="u-hide">No courses match that filter.</p>
 
-    <li class="course">
-      <div class="course__head">
-        <span class="course__code">24-787</span>
-        <h3 class="course__name">Machine Learning and Artificial Intelligence</h3>
-        <span class="course__prof"><a href="https://sites.google.com/view/barati/team?authuser=0" target="_blank" rel="noopener">Amir Barati Farimani</a></span>
-      </div>
-    </li>
+<script>
+  (function () {
+    var chips = document.querySelectorAll('.chip[data-filter]');
+    var groups = document.querySelectorAll('.course-group');
+    var empty = document.getElementById('course-empty');
 
-  </ul>
-</div>
+    function matches(card, f) {
+      if (f === 'all') { return true; }
+      if (f === 'projects') { return card.getAttribute('data-has-projects') === 'true'; }
+      var kv = f.split(':');
+      var value = card.getAttribute('data-' + kv[0]) || '';
+      return (' ' + value + ' ').indexOf(' ' + kv[1] + ' ') !== -1;
+    }
 
-<div class="semester">
-  <h2 class="semester__title">Audited</h2>
-  <ul class="courses">
+    function apply(f) {
+      var total = 0;
+      Array.prototype.forEach.call(groups, function (g) {
+        var shown = 0;
+        Array.prototype.forEach.call(g.querySelectorAll('.course-card'), function (card) {
+          var ok = matches(card, f);
+          card.classList.toggle('u-hide', !ok);
+          if (ok) { shown++; }
+        });
+        g.classList.toggle('u-hide', shown === 0);
+        var count = g.querySelector('[data-group-count]');
+        if (count) { count.textContent = shown + (shown === 1 ? ' course' : ' courses'); }
+        total += shown;
+      });
+      empty.classList.toggle('u-hide', total !== 0);
+    }
 
-    <li class="course">
-      <div class="course__head">
-        <h3 class="course__name">Localization and Mapping</h3>
-        <span class="course__prof"><a href="https://www.ri.cmu.edu/ri-faculty/michael-kaess/" target="_blank" rel="noopener">Michael Kaess</a></span>
-      </div>
-    </li>
-
-    <li class="course">
-      <div class="course__head">
-        <h3 class="course__name">Prototyping for Equity</h3>
-        <span class="course__prof"><a href="https://www.meche.engineering.cmu.edu/directory/bios/haidar-diana.html" target="_blank" rel="noopener">Diana Haidar</a></span>
-      </div>
-    </li>
-
-    <li class="course">
-      <div class="course__head">
-        <h3 class="course__name">Manual Machining</h3>
-      </div>
-    </li>
-
-  </ul>
-</div>
+    Array.prototype.forEach.call(chips, function (chip) {
+      chip.addEventListener('click', function () {
+        Array.prototype.forEach.call(chips, function (c) { c.setAttribute('aria-pressed', 'false'); });
+        chip.setAttribute('aria-pressed', 'true');
+        apply(chip.getAttribute('data-filter'));
+      });
+    });
+  })();
+</script>

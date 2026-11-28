@@ -1,0 +1,211 @@
+# Graduate coursework at CMU, grouped by theme. Rendered by _pages/coursework.html.
+#
+# Each group: id, title, blurb, courses[]
+# Each course:
+#   code        — course number, or "Audited"
+#   dept        — RI | ML | MechE | Stats   (drives the department chip + badge)
+#   title
+#   level       — phd | ms | audited
+#   term        — e.g. "Fall 2025"
+#   status      — optional: current | upcoming
+#   instructors — optional list of {name, url}. Only add instructors that are confirmed.
+#   projects    — optional list of {title, url} linking to work from the course
+#
+# No grades or GPA belong in this file — it is published as-is.
+
+- id: robot-learning
+  title: "Robot Learning, Embodied AI & HRI"
+  blurb: "Learning policies that act in the physical world, and doing it safely around people."
+  courses:
+    - code: "16-886"
+      dept: RI
+      title: "Embodied AI Safety"
+      level: phd
+      term: "Spring 2027"
+      status: upcoming
+    - code: "16-867"
+      dept: RI
+      title: "Human-Robot Interaction"
+      level: phd
+      term: "Fall 2026"
+      status: current
+    - code: "10-703"
+      dept: ML
+      title: "Deep Reinforcement Learning and Control"
+      level: phd
+      term: "Fall 2025"
+    - code: "16-702"
+      dept: RI
+      title: "Robot Behavior Learning"
+      level: phd
+      term: "Fall 2025"
+    - code: "24-784"
+      dept: MechE
+      title: "Trustworthy AI Autonomy"
+      level: ms
+      term: "Spring 2024"
+      instructors:
+        - name: "Ding Zhao"
+          url: "https://www.meche.engineering.cmu.edu/directory/bios/zhao-ding.html"
+      projects:
+        - title: "SAC Policy for Autonomous Vehicles"
+          url: "/projects/8_SAC_Carla/"
+    - code: "16-831"
+      dept: RI
+      title: "Introduction to Robot Learning"
+      level: ms
+      term: "Fall 2023"
+      instructors:
+        - name: "Deepak Pathak"
+          url: "https://www.cs.cmu.edu/~dpathak/"
+      projects:
+        - title: "Multi-Agent RL for Warehouses"
+          url: "/projects/4_MARL/"
+
+- id: probabilistic-ml
+  title: "Generative Models, Probabilistic ML & Statistics"
+  blurb: "The probabilistic foundations under modern generative models and uncertainty estimation."
+  courses:
+    - code: "10-708"
+      dept: ML
+      title: "Probabilistic Graphical Models"
+      level: phd
+      term: "Spring 2027"
+      status: upcoming
+    - code: "36-700"
+      dept: Stats
+      title: "Probability and Mathematical Statistics"
+      level: phd
+      term: "Fall 2026"
+      status: current
+    - code: "10-799"
+      dept: ML
+      title: "Special Topics: Diffusion Models"
+      level: phd
+      term: "Spring 2026"
+    - code: "24-787"
+      dept: MechE
+      title: "Machine Learning and Artificial Intelligence for Engineers"
+      level: ms
+      term: "Fall 2022"
+      instructors:
+        - name: "Amir Barati Farimani"
+          url: "https://sites.google.com/view/barati/team?authuser=0"
+
+- id: perception-planning
+  title: "Perception, 3D Vision & Planning"
+  blurb: "Seeing the world in 3D, and deciding how to move through it."
+  courses:
+    - code: "16-825"
+      dept: RI
+      title: "Learning for 3D Vision"
+      level: ms
+      term: "Spring 2024"
+      instructors:
+        - name: "Shubham Tulsiani"
+          url: "https://shubhtuls.github.io/"
+      projects:
+        - title: "Gaussian Splatting"
+          url: "/projects/7_gaussian_splatting/"
+        - title: "Volume Rendering & NeRF"
+          url: "/projects/5_volume_rendering/"
+        - title: "Building a Diffusion Model"
+          url: "/projects/1_diffusion_models/"
+        - title: "Pose Estimation through Stable Diffusion"
+          url: "/projects/9_SD_PoseEstimation/"
+    - code: "16-782"
+      dept: RI
+      title: "Planning and Decision Making in Robotics"
+      level: ms
+      term: "Fall 2023"
+      instructors:
+        - name: "Maxim Likhachev"
+          url: "https://www.cs.cmu.edu/~maxim/"
+      projects:
+        - title: "Lifelong Multi-Agent Planning with CBS"
+          url: "/projects/3_16782/"
+    - code: "24-678"
+      dept: MechE
+      title: "Computer Vision for Engineers"
+      level: ms
+      term: "Fall 2022"
+      instructors:
+        - name: "Kenji Shimada"
+          url: "https://www.andrew.cmu.edu/user/shimada/"
+      projects:
+        - title: "Panel Gap Identification for Automobiles"
+          url: "/projects/PanelGap_CV/"
+    - code: "Audited"
+      dept: RI
+      title: "Localization and Mapping"
+      level: audited
+      term: "Audited"
+      instructors:
+        - name: "Michael Kaess"
+          url: "https://www.ri.cmu.edu/ri-faculty/michael-kaess/"
+      projects:
+        - title: "Mobile Planning Platform for Inspection"
+          url: "/projects/6_SLAM/"
+
+- id: control-systems
+  title: "Manipulation, Control & Robotics Systems"
+  blurb: "Making hardware do what the math says: manipulation, optimal control, and building real machines."
+  courses:
+    - code: "24-783"
+      dept: MechE
+      title: "Advanced Engineering Computation"
+      level: phd
+      term: "Spring 2026"
+    - code: "16-700"
+      dept: RI
+      title: "Fundamentals of Manipulation"
+      level: phd
+      term: "Fall 2025"
+    - code: "16-745"
+      dept: RI
+      title: "Optimal Control and Reinforcement Learning"
+      level: ms
+      term: "Spring 2023"
+      instructors:
+        - name: "Zachary Manchester"
+          url: "https://www.ri.cmu.edu/ri-faculty/zachary-manchester/"
+      projects:
+        - title: "Lap Time Optimization for Formula One Cars"
+          url: "/projects/OCRL/"
+    - code: "24-778"
+      dept: MechE
+      title: "Mechatronic Design"
+      level: ms
+      term: "Spring 2023"
+      instructors:
+        - name: "Cameron Riviere"
+          url: "https://www.ri.cmu.edu/ri-faculty/cameron-riviere/"
+        - name: "Zeynep Temel"
+          url: "https://www.ri.cmu.edu/ri-faculty/zeynep-temel/"
+      projects:
+        - title: "Marine Vessel Support Robot"
+          url: "/projects/2_Shipbot/"
+    - code: "24-677"
+      dept: MechE
+      title: "Linear Control Systems (Modern Control Theory)"
+      level: ms
+      term: "Fall 2022"
+      instructors:
+        - name: "Mark Bedillion"
+          url: "https://www.andrew.cmu.edu/user/capn/"
+      projects:
+        - title: "Controllers for Buggy Racing"
+          url: "/projects/MCT/"
+    - code: "24-602"
+      dept: MechE
+      title: "Prototyping for Equity"
+      level: ms
+      term: "Spring 2023"
+      instructors:
+        - name: "Diana Haidar"
+          url: "https://www.meche.engineering.cmu.edu/directory/bios/haidar-diana.html"
+    - code: "24-200"
+      dept: MechE
+      title: "Introduction to Manual Machining"
+      level: ms
+      term: "Fall 2022"

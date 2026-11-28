@@ -34,6 +34,7 @@ that anything is wrong.
 | `_research/` | 7 research write-ups → `/research/<slug>/` |
 | `_data/news.yml` | News feed — homepage (latest 5) and `/news/` |
 | `_data/articles.yml` | Substack/Medium links → `/writing/` and homepage strip |
+| `_data/coursework.yml` | Courses by theme → `/coursework/` (stats, filters and counts are computed from it; no grades) |
 | `_data/navigation.yml` | Top nav |
 | `_sass/_tokens.scss` | Design tokens + dark mode + theme bridge |
 | `_sass/_components.scss` | Every reusable component |
