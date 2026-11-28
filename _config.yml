@@ -10,7 +10,7 @@ locale                   : "en-US"
 title                    : "Aman Chulawala"
 title_separator          : "-"
 name                     : &name "Aman Chulawala"
-description              : &description "PhD student at CMU's Computational Engineering and Robotics Lab, working on perception and coverage planning for robotic inspection."
+description              : &description "PhD researcher at Carnegie Mellon University working on robot learning, embodied intelligence, and real-world robotic systems."
 url                      : https://farstryke21.github.io # the base hostname & protocol for your site e.g. "https://mmistakes.github.io"
 baseurl                  : "" # the subpath of your site, e.g. "/blog"
 repository               : "farstryke21.github.io" # for the edit link on each page
@@ -82,7 +82,7 @@ analytics:
 author:
   name             : "Aman Chulawala"
   avatar           : "my_image.png"
-  bio              : "PhD student at CERLAB, Carnegie Mellon University."
+  bio              : "PhD researcher at CMU working on robot learning and embodied intelligence."
   location         : "Pittsburgh, PA"
   employer         : "Carnegie Mellon University"
   pubmed           : 

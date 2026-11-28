@@ -213,13 +213,23 @@
 
 /* Cards ------------------------------------------------------------------- */
 
+/* Fixed column counts rather than auto-fill, so a row of three never picks
+   up an empty fourth slot on wide screens. */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  grid-template-columns: 1fr;
   gap: var(--space-5);
   margin: var(--space-5) 0;
   padding: 0;
   list-style: none;
+
+  @media (min-width: 38em) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 60em) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .card-grid--wide {
@@ -230,7 +240,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -250,13 +260,20 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--surface-sunken);
+  border-bottom: 1px solid var(--border);
 
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.35s var(--ease);
   }
+}
+
+.card:hover .card__media img,
+.card:focus-within .card__media img {
+  transform: scale(1.03);
 }
 
 /* Typographic fallback when an entry has no image */
@@ -469,6 +486,15 @@
 
 /* News -------------------------------------------------------------------- */
 
+/* `.page__content ul` caps lists at the reading measure; lists laid out as
+   grids should fill their column instead. */
+.page__content .news,
+.page__content .timeline,
+.news,
+.timeline {
+  max-width: none;
+}
+
 .news {
   margin: var(--space-5) 0;
   padding: 0;
@@ -477,7 +503,7 @@
 
 .news__item {
   display: grid;
-  grid-template-columns: minmax(7rem, 9rem) 1fr;
+  grid-template-columns: minmax(5.5rem, 6.2rem) 1fr;
   gap: var(--space-2) var(--space-5);
   padding: var(--space-3) 0;
   border-top: 1px solid var(--border);
@@ -489,11 +515,12 @@
 }
 
 .news__date {
-  font-size: var(--step--1);
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
-  padding-top: 0.2em;
+  padding-top: 0.3em;
   white-space: nowrap;
 }
 
@@ -548,6 +575,8 @@
   margin: 0 0 var(--space-5);
 }
 
+/* Matches `.page__content img` so the mobile max-width below can win. */
+.page__content .hero__portrait,
 .hero__portrait {
   width: 100%;
   aspect-ratio: 1;
@@ -585,9 +614,69 @@
     padding-top: var(--space-6);
   }
 
+  .page__content .hero__portrait,
   .hero__portrait {
     max-width: 160px;
     order: -1;
+  }
+}
+
+/* Research focus pills, under the hero buttons */
+.page__content .hero__focus,
+.hero__focus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-width: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+    padding: 0.3em 0.75em;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-raised);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+  }
+}
+
+/* Homepage intro: About beside News ---------------------------------------- */
+
+.home-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: start;
+  margin-block: var(--space-7);
+
+  /* The grid owns the outer spacing; the sections only align at the top. */
+  > .section {
+    margin-block: 0;
+  }
+
+  .section__head {
+    margin-top: 0;
+  }
+
+  p {
+    max-width: none;
+  }
+
+  .news {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 56em) {
+  .home-intro {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
   }
 }
 

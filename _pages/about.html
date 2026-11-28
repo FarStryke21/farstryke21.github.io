@@ -2,7 +2,7 @@
 layout: home
 permalink: /
 title: "Aman Chulawala"
-excerpt: "PhD student at CMU's Computational Engineering and Robotics Lab, working on perception and coverage planning for robotic inspection."
+excerpt: "PhD researcher at Carnegie Mellon working on robot learning, embodied intelligence, and real-world robotic systems."
 author_profile: false
 redirect_from:
 - /about/
@@ -13,19 +13,28 @@ redirect_from:
 
 <header class="hero">
   <div class="hero__text">
-    <p class="hero__eyebrow">PhD Student · CERLAB · Carnegie Mellon</p>
+    <p class="hero__eyebrow">PhD Researcher · Robot Learning &amp; Embodied Intelligence · CMU</p>
     <h1 class="hero__name">Aman Chulawala</h1>
     <p class="hero__pitch">
-      I am a full-stack roboticist. I build inspection systems that have to work
-      outside the lab — perception, planning, and the hardware integration that
-      holds the two together.
+      I am a PhD researcher at Carnegie Mellon working on robot learning and
+      embodied intelligence &mdash; building robots that learn from experience
+      and act reliably in the physical world, with learning, perception,
+      planning and hardware treated as one system.
     </p>
 
     <div class="btn-row">
       <a class="btn btn--primary" href="{{ base_path }}/research/">Research</a>
       <a class="btn" href="{{ base_path }}/projects/">Projects</a>
+      <a class="btn" href="{{ base_path }}/writing/">Writing</a>
       <a class="btn" href="{{ base_path }}/resume/">CV</a>
     </div>
+
+    <ul class="hero__focus" aria-label="Research focus">
+      <li>Robot Learning</li>
+      <li>Embodied Intelligence</li>
+      <li>3D Perception &amp; Planning</li>
+      <li>Real-World Hardware</li>
+    </ul>
 
     <ul class="hero__social">
       <li><a href="https://github.com/{{ site.author.github }}"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a></li>
@@ -38,34 +47,42 @@ redirect_from:
   <img class="hero__portrait" src="{{ base_path }}/images/my_image_2.jpg" alt="Aman Chulawala">
 </header>
 
-<section class="section" id="about">
-  <div class="section__head">
-    <h2 class="section__title">About</h2>
-  </div>
-  <p>
-    I work at the <b>Computational Engineering and Robotics Lab</b> at Carnegie
-    Mellon University under <b>Kenji Shimada</b>, where my research sits at the
-    intersection of perception and planning: teaching robots to decide
-    <i>where to look</i> in order to inspect a part completely and efficiently.
-    Day to day that means coverage viewpoint planning, pose estimation, point
-    cloud registration, and a good deal of sensor and hardware integration.
-  </p>
-  <p>
-    Before starting the PhD I completed my Master's at CMU in robotics and
-    controls, with a thesis on learning-based coverage viewpoint planning. I
-    like problems where the algorithm has to survive contact with a real
-    machine. If you are working on something in that space, I would be glad to
-    hear about it — <a href="mailto:{{ site.author.email }}">get in touch</a>.
-  </p>
-</section>
+<div class="home-intro">
+  <section class="section home-intro__about" id="about">
+    <div class="section__head">
+      <h2 class="section__title">About</h2>
+    </div>
+    <p>
+      I am a PhD student in Mechanical Engineering at Carnegie Mellon, in the
+      <b>Computational Engineering and Robotics Lab</b> (CERLAB) advised by
+      <b>Kenji Shimada</b>. My research is in robot learning and embodied
+      intelligence: how a robot should turn what it senses into what it does,
+      and how to make learned behaviour hold up on real hardware rather than
+      only in simulation.
+    </p>
+    <p>
+      I came to this from 3D perception and planning. My MS thesis at CMU used
+      reinforcement learning to choose sensor viewpoints for complete coverage
+      of 3D parts, and alongside it I worked on pose estimation and point cloud
+      registration for robotic inspection. A summer at Neocis integrating
+      surgical robots taught the same lesson from the industry side: a method
+      only counts once it runs on the machine.
+    </p>
+    <p>
+      If you are working on learning for real-world robots &mdash; in a lab or
+      on a product team &mdash; I would be glad to hear from you.
+      <a href="mailto:{{ site.author.email }}">Get in touch</a>.
+    </p>
+  </section>
 
-<section class="section" id="news">
-  <div class="section__head">
-    <h2 class="section__title">News</h2>
-    <a class="section__link" href="{{ base_path }}/news/">All news &rarr;</a>
-  </div>
-  {% include news-list.html limit=5 %}
-</section>
+  <section class="section home-intro__news" id="news">
+    <div class="section__head">
+      <h2 class="section__title">News</h2>
+      <a class="section__link" href="{{ base_path }}/news/">All news &rarr;</a>
+    </div>
+    {% include news-list.html limit=5 %}
+  </section>
+</div>
 
 {% assign featured_research = site.research | where: "featured", true | sort: "order" %}
 {% if featured_research.size > 0 %}
