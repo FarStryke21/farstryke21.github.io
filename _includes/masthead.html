@@ -1,32 +1,61 @@
 {% include base_path %}
 
-<div class="masthead">
-  <div class="masthead__inner-wrap">
-    <div class="masthead__menu">
-      <nav id="site-nav" class="greedy-nav">
-        <button><div class="navicon"></div></button>
-        <ul class="visible-links">
-          <li class="masthead__menu-item masthead__menu-item--lg"><a href="{{ base_path }}/">{{ site.title }}</a></li>
-          {% for link in site.data.navigation.main %}
-            {% if link.url contains 'http' %}
-              {% assign domain = '' %}
-              {% else %}
-              {% assign domain = base_path %}
-            {% endif %}
-            <li class="masthead__menu-item"><a href="{{ domain }}{{ link.url }}">{{ link.title }}</a></li>
-          {% endfor %}
-        </ul>
-        <ul class="hidden-links hidden"></ul>
-      </nav>
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-nav-wrap" id="site-nav-wrap">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-nav__brand" href="{{ base_path }}/">
+      <span class="brand-dot" aria-hidden="true"></span>{{ site.title }}
+    </a>
+
+    <ul class="site-nav__links">
+      {% for link in site.data.navigation.main %}
+        {% if link.url contains 'http' %}{% assign domain = '' %}{% else %}{% assign domain = base_path %}{% endif %}
+        {% assign active = false %}
+        {% if page.url == link.url %}{% assign active = true %}{% endif %}
+        {% if page.collection and link.url contains page.collection %}{% assign active = true %}{% endif %}
+        {% if page.collection == 'posts' and link.url == '/writing/' %}{% assign active = true %}{% endif %}
+        <li>
+          <a class="site-nav__link{% if active %} site-nav__link--active{% endif %}" href="{{ domain }}{{ link.url }}"{% if active %} aria-current="page"{% endif %}>{{ link.title }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <div class="site-nav__actions">
+      <button type="button" class="cmdk-trigger" id="cmdk-trigger" aria-label="Search and jump to a page" title="Search (⌘K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <kbd class="cmdk-trigger__keys">⌘K</kbd>
+      </button>
+
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme" title="Toggle color theme">
+        <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+        </svg>
+        <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="menu-toggle" id="mobile-menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <span class="menu-toggle__bars" aria-hidden="true"></span>
+      </button>
     </div>
-    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme" title="Toggle color theme">
-      <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-      </svg>
-      <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-      </svg>
-    </button>
+  </nav>
+
+  <div class="mobile-drawer" id="mobile-drawer">
+    <ul>
+      {% for link in site.data.navigation.main %}
+        {% if link.url contains 'http' %}{% assign domain = '' %}{% else %}{% assign domain = base_path %}{% endif %}
+        {% assign active = false %}
+        {% if page.url == link.url %}{% assign active = true %}{% endif %}
+        {% if page.collection and link.url contains page.collection %}{% assign active = true %}{% endif %}
+        {% if page.collection == 'posts' and link.url == '/writing/' %}{% assign active = true %}{% endif %}
+        <li><a class="mobile-drawer__link{% if active %} mobile-drawer__link--active{% endif %}" href="{{ domain }}{{ link.url }}"{% if active %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+      {% endfor %}
+    </ul>
   </div>
-</div>
+</header>

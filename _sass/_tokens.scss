@@ -23,6 +23,11 @@
   --accent-contrast: #12151c;
   --accent-wash    : rgba(242, 107, 120, 0.13);
   --card-bg        : var(--surface-raised);  /* lift cards off the near-black page */
+  --accent-2       : #38bdf8;                  /* cool telemetry cyan, canvas + rails */
+  --glass-bg       : rgba(18, 22, 31, 0.72);
+  --glass-border   : rgba(255, 255, 255, 0.08);
+  --spotlight      : rgba(242, 107, 120, 0.10);
+  --glow-accent    : rgba(242, 107, 120, 0.35);
 
   --shadow-sm : 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md : 0 4px 16px rgba(0, 0, 0, 0.45);
@@ -46,6 +51,11 @@
   --accent-contrast: #ffffff;
   --accent-wash    : rgba(176, 27, 46, 0.08);
   --card-bg        : var(--surface);
+  --accent-2       : #0284c7;
+  --glass-bg       : rgba(255, 255, 255, 0.72);
+  --glass-border   : rgba(18, 21, 28, 0.08);
+  --spotlight      : rgba(176, 27, 46, 0.06);
+  --glow-accent    : rgba(176, 27, 46, 0.28);
 
   --shadow-sm : 0 1px 2px rgba(16, 20, 27, 0.06);
   --shadow-md : 0 4px 16px rgba(16, 20, 27, 0.08);
@@ -109,6 +119,7 @@ html {
 }
 
 body {
+  overflow-x: clip;  /* full-bleed hero canvas must never cause sideways scroll */
   background-color: var(--surface);
   color: var(--text);
   font-family: var(--font-sans);
@@ -143,7 +154,7 @@ a {
 h1, h2, h3,
 .hero__name,
 .page__title,
-.masthead__menu-item--lg a {
+.site-nav__brand {
   font-family: var(--font-display);
 }
 
@@ -160,166 +171,8 @@ hr {
   margin: var(--space-6) 0;
 }
 
-/* Masthead ---------------------------------------------------------------- */
-
-.masthead {
-  background-color: var(--surface);
-  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  backdrop-filter: saturate(1.4) blur(8px);
-  -webkit-backdrop-filter: saturate(1.4) blur(8px);
-  animation: none;
-}
-
-/* One row: nav grows on the left, theme toggle pinned right. The toggle sits
-   outside .greedy-nav so the overflow script never moves it into the menu. */
-.masthead__inner-wrap {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  max-width: var(--container);
-  width: 100%;
-  margin: 0 auto;
-  padding: var(--space-3) clamp(1rem, 3vw, 2rem);
-
-  &::after { content: none; }  /* drop the theme clearfix; flex handles it */
-
-  @media (min-width: 80em) {
-    max-width: var(--container);
-  }
-}
-
-.masthead__menu {
-  flex: 1 1 auto;
-  min-width: 0;   /* lets greedy-nav measure a shrinking width */
-}
-
-.theme-toggle {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface-raised);
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
-
-  &:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
-  }
-
-  svg {
-    width: 1.05rem;
-    height: 1.05rem;
-  }
-
-  /* Light theme shows the moon (switch to dark); dark shows the sun. */
-  .theme-toggle__sun { display: none; }
-  .theme-toggle__moon { display: block; }
-}
-
-@mixin toggle-dark-icons {
-  .theme-toggle__sun { display: block; }
-  .theme-toggle__moon { display: none; }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-toggle { @include toggle-dark-icons; }
-}
-
-:root[data-theme="dark"] .theme-toggle { @include toggle-dark-icons; }
-
-.greedy-nav {
-  background: transparent;
-
-  a {
-    color: var(--text-muted);
-    font-weight: 500;
-
-    &:hover {
-      color: var(--text);
-    }
-  }
-
-  .visible-links a:before {
-    background: var(--accent);
-    height: 2px;
-  }
-
-  /* Overflow menu button — same pill as .theme-toggle beside it. */
-  button {
-    top: 50%;
-    transform: translateY(-50%);
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-pill);
-    background-color: var(--surface-raised);
-    transition: border-color 0.15s var(--ease);
-
-    &:hover {
-      border-color: var(--border-strong);
-    }
-
-    .navicon {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 1rem;
-      height: 2px;
-      margin: 0;
-      transform: translate(-50%, -50%);
-    }
-
-    .navicon:before,
-    .navicon:after {
-      width: 1rem;
-      height: 2px;
-    }
-
-    .navicon:before { top: -5px; }
-    .navicon:after  { top: 5px; bottom: auto; }
-
-    .navicon,
-    .navicon:before,
-    .navicon:after {
-      background: var(--text);
-    }
-
-    /* Open state: the theme turns the bars into an X via .close. */
-    &.close .navicon { background: transparent; }
-    &.close .navicon:before,
-    &.close .navicon:after {
-      top: 0;
-    }
-  }
-
-  .hidden-links {
-    background: var(--surface-raised);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-md);
-
-    a { color: var(--text-muted); }
-    &:before { border-bottom-color: var(--border); }
-    &:after { border-bottom-color: var(--surface-raised); }
-  }
-}
-
-.masthead__menu-item--lg a {
-  color: var(--text);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
+/* The floating pill nav (_includes/masthead.html) is styled in
+   _components.scss under "Site nav". */
 
 /* Page shell -------------------------------------------------------------- */
 
@@ -380,7 +233,7 @@ hr {
   color: var(--text-faint);
 }
 
-/* Footer content shares the 1120px container with #main and the masthead. */
+/* Footer content shares the 1120px container with #main and the nav. */
 .page__footer footer {
   max-width: var(--container);
   width: 100%;

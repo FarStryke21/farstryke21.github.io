@@ -11,45 +11,51 @@ redirect_from:
 
 {% include base_path %}
 
-<header class="hero">
-  <div class="hero__text">
-    <p class="hero__eyebrow">PhD Researcher · CMU · Robot Learning &amp; Embodied AI</p>
-    <h1 class="hero__name">Aman Chulawala</h1>
-    <p class="hero__pitch">
-      I am a PhD researcher at Carnegie Mellon working on robot learning and
-      embodied intelligence &mdash; building robots that learn from experience
-      and act reliably in the physical world, with learning, perception,
-      planning and hardware treated as one system.
-    </p>
+<div class="hero-stage">
+  <canvas id="hero-canvas" class="hero-stage__canvas" aria-hidden="true"></canvas>
+  <div class="hero-stage__glow hero-stage__glow--a" aria-hidden="true"></div>
+  <div class="hero-stage__glow hero-stage__glow--b" aria-hidden="true"></div>
 
-    <div class="btn-row">
-      <a class="btn btn--primary" href="{{ base_path }}/research/">Research</a>
-      <a class="btn" href="{{ base_path }}/projects/">Projects</a>
-      <a class="btn" href="{{ base_path }}/writing/">Writing</a>
-      <a class="btn" href="{{ base_path }}/resume/">CV</a>
+  <header class="hero">
+    <div class="hero__text">
+      <p class="status-pill"><span class="status-pill__dot" aria-hidden="true"></span>CMU PhD · Robot Learning &amp; Embodied Intelligence</p>
+      <h1 class="hero__name">Aman Chulawala</h1>
+      <p class="hero__tagline">Embodied intelligence &amp; real-world robot learning.</p>
+      <p class="hero__pitch">
+        I am a PhD researcher at Carnegie Mellon building robots that learn
+        from experience and act reliably in the physical world &mdash; with
+        learning, perception, planning and hardware treated as one system.
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--glow" href="{{ base_path }}/research/">Explore Research <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="btn btn--glass" href="{{ base_path }}/projects/">Projects</a>
+        <a class="btn btn--glass" href="{{ base_path }}/writing/">Writing</a>
+        <a class="btn btn--glass" href="{{ base_path }}/resume/">CV</a>
+      </div>
+
+      <ul class="hero__social">
+        <li><a href="https://github.com/{{ site.author.github }}" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a></li>
+        <li><a href="{{ site.author.googlescholar }}" aria-label="Google Scholar"><i class="ai ai-google-scholar" aria-hidden="true"></i> Scholar</a></li>
+        <li><a href="https://www.linkedin.com/in/{{ site.author.linkedin }}" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
+        <li><a href="mailto:{{ site.author.email }}" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i> Email</a></li>
+      </ul>
     </div>
 
-    <ul class="hero__focus" aria-label="Research focus">
-      <li>Robot Learning</li>
-      <li>Embodied Intelligence</li>
-      <li>3D Perception &amp; Planning</li>
-      <li>Real-World Hardware</li>
-    </ul>
+    <figure class="portrait-frame" data-spotlight>
+      <span class="portrait-frame__corners" aria-hidden="true"></span>
+      <img class="portrait-frame__img" src="{{ base_path }}/images/my_image_2.jpg" alt="Aman Chulawala">
+      <figcaption class="portrait-frame__bar">
+        <span>CERLAB · CMU</span>
+        <span>40.44°N 79.94°W</span>
+      </figcaption>
+    </figure>
+  </header>
+</div>
 
-    <ul class="hero__social">
-      <li><a href="https://github.com/{{ site.author.github }}"><i class="fab fa-github" aria-hidden="true"></i> GitHub</a></li>
-      <li><a href="{{ site.author.googlescholar }}"><i class="ai ai-google-scholar" aria-hidden="true"></i> Scholar</a></li>
-      <li><a href="https://www.linkedin.com/in/{{ site.author.linkedin }}"><i class="fab fa-linkedin" aria-hidden="true"></i> LinkedIn</a></li>
-      <li><a href="mailto:{{ site.author.email }}"><i class="fas fa-envelope" aria-hidden="true"></i> Email</a></li>
-    </ul>
-  </div>
-
-  <img class="hero__portrait" src="{{ base_path }}/images/my_image_2.jpg" alt="Aman Chulawala">
-</header>
-
-<div class="home-intro">
-  <section class="section home-intro__about" id="about">
-    <div class="section__head">
+<div class="bento-grid">
+  <section class="bento-card bento-card--about" id="about" data-spotlight data-reveal>
+    <div class="bento-card__head">
       <h2 class="section__title">About</h2>
     </div>
     <p>
@@ -73,15 +79,57 @@ redirect_from:
       on a product team &mdash; I would be glad to hear from you.
       <a href="mailto:{{ site.author.email }}">Get in touch</a>.
     </p>
+
+    <dl class="stat-strip">
+      <div class="stat-strip__item"><dt>Degree</dt><dd>PhD · CMU</dd></div>
+      <div class="stat-strip__item"><dt>Focus</dt><dd>Embodied AI</dd></div>
+      <div class="stat-strip__item"><dt>Built</dt><dd>{{ site.projects.size }} Projects</dd></div>
+      <div class="stat-strip__item"><dt>Bias</dt><dd>Sim &rarr; Real</dd></div>
+    </dl>
   </section>
 
-  <section class="section home-intro__news" id="news">
-    <div class="section__head">
+  <section class="bento-card bento-card--news" id="news" data-spotlight data-reveal data-reveal-delay="80">
+    <div class="bento-card__head">
       <h2 class="section__title">News</h2>
       <a class="section__link" href="{{ base_path }}/news/">All news &rarr;</a>
     </div>
-    {% include news-list.html limit=5 %}
+    {% include news-list.html limit=5 variant="rail" %}
   </section>
+
+  <div class="pillar-grid">
+    <article class="pillar-card" data-spotlight data-reveal>
+      <svg class="pillar-card__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="8" cy="14" r="3"></circle><circle cx="8" cy="34" r="3"></circle>
+        <circle cx="24" cy="10" r="3"></circle><circle cx="24" cy="24" r="3"></circle><circle cx="24" cy="38" r="3"></circle>
+        <circle cx="40" cy="24" r="3.5" class="pillar-card__icon-accent"></circle>
+        <path d="M11 14l10-4M11 14l10 10M11 34l10-10M11 34l10 4M27 10l10 12M27 24h9.5M27 38l10-12"></path>
+      </svg>
+      <h3 class="pillar-card__title">Robot Learning &amp; Policies</h3>
+      <p class="pillar-card__text">Learning-based decision making and control &mdash; policies that map what a robot observes to what it does next, trained to hold up beyond the environment they learned in.</p>
+    </article>
+
+    <article class="pillar-card" data-spotlight data-reveal data-reveal-delay="80">
+      <svg class="pillar-card__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <rect x="4" y="18" width="12" height="12" rx="2"></rect>
+        <path d="M16 20l26-12M16 28l26 12M42 8v32"></path>
+        <circle cx="30" cy="20" r="1.4" class="pillar-card__icon-accent"></circle><circle cx="34" cy="27" r="1.4" class="pillar-card__icon-accent"></circle>
+        <circle cx="28" cy="30" r="1.4" class="pillar-card__icon-accent"></circle><circle cx="37" cy="18" r="1.4" class="pillar-card__icon-accent"></circle>
+      </svg>
+      <h3 class="pillar-card__title">3D Perception &amp; Active Sensing</h3>
+      <p class="pillar-card__text">Deciding where to look and making sense of what comes back: coverage viewpoint planning, 6-DoF pose estimation, and point cloud registration with a measure of when to trust it.</p>
+    </article>
+
+    <article class="pillar-card" data-spotlight data-reveal data-reveal-delay="160">
+      <svg class="pillar-card__icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M6 42h18"></path><rect x="10" y="34" width="10" height="8" rx="1.5"></rect>
+        <path d="M15 34L22 18l14-6"></path>
+        <circle cx="15" cy="34" r="2.2"></circle><circle cx="22" cy="18" r="2.2"></circle>
+        <path d="M36 12l4 3M36 12l1-5" class="pillar-card__icon-accent"></path>
+      </svg>
+      <h3 class="pillar-card__title">Sim-to-Real Hardware Systems</h3>
+      <p class="pillar-card__text">Taking algorithms out of simulation and onto real arms, 3D sensors and mobile platforms &mdash; the integration work that decides whether a method actually ships.</p>
+    </article>
+  </div>
 </div>
 
 {% assign featured_research = site.research | where: "featured", true | sort: "order" %}
